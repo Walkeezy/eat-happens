@@ -41,7 +41,7 @@ export default async function ReleasePage() {
 
   return (
     <>
-      <PageHeader eyebrow="Admin" title="Statistiken" description={`Freigabe ${year}`} />
+      <PageHeader title="Statistiken" description={`Freigabe ${year}`} />
       <AdminTabs />
 
       <div className="space-y-8">

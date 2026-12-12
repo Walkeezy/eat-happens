@@ -47,6 +47,36 @@ function resolveRotationSlots(users: RotationCandidate[]): (RotationCandidate | 
  * events influence the result - older, messier history is self-correcting.
  */
 export function determineNextPicker(users: RotationCandidate[], eventsNewestFirst: PickedEvent[]): NextPicker {
+  const { slots, cursor, owed } = rotationState(users, eventsNewestFirst);
+  const index = owed ?? cursor;
+
+  return {
+    name: pickRotation[index],
+    user: slots[index],
+    isMakeUpTurn: owed !== null,
+  };
+}
+
+/**
+ * Who picks after the next picker, in order, assuming everyone takes their turn. A make-up turn hands back to the
+ * regular order where it stopped; otherwise the order simply continues after the next picker.
+ */
+export function upcomingPickers(
+  users: RotationCandidate[],
+  eventsNewestFirst: PickedEvent[],
+  count: number,
+): Omit<NextPicker, 'isMakeUpTurn'>[] {
+  const { slots, cursor, owed } = rotationState(users, eventsNewestFirst);
+  const first = owed === null ? cursor + 1 : cursor;
+
+  return Array.from({ length: Math.min(count, pickRotation.length - 1) }, (_, offset) => {
+    const index = (first + offset) % pickRotation.length;
+    return { name: pickRotation[index], user: slots[index] };
+  });
+}
+
+/** Replays the picker history: `cursor` is the regular order's next index, `owed` the index owed a make-up turn. */
+function rotationState(users: RotationCandidate[], eventsNewestFirst: PickedEvent[]) {
   const slots = resolveRotationSlots(users);
   const size = pickRotation.length;
 
@@ -82,11 +112,5 @@ export function determineNextPicker(users: RotationCandidate[], eventsNewestFirs
     }
   }
 
-  const index = owed ?? cursor;
-
-  return {
-    name: pickRotation[index],
-    user: slots[index],
-    isMakeUpTurn: owed !== null,
-  };
+  return { slots, cursor, owed };
 }

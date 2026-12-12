@@ -23,7 +23,7 @@ export async function saveRating(
     .returning();
 
   if (!newRating) {
-    throw new AppError('Du hast dieses Event bereits bewertet und kannst deine Bewertung nicht mehr ändern');
+    throw new AppError('Du hast dieses Dinner schon bewertet. Abgegeben ist abgegeben.');
   }
 
   return newRating;

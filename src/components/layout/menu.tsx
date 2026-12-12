@@ -26,12 +26,7 @@ export function Menu({ user }: Props) {
 
   return (
     <>
-      <button
-        type="button"
-        popoverTarget={MENU_ID}
-        aria-label="Konto"
-        className="block rounded-full outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50"
-      >
+      <button type="button" popoverTarget={MENU_ID} aria-label="Konto" className="relative touch-target block rounded-full">
         {avatar('size-9')}
       </button>
       {/* Pinned under the header's right edge; no display utility here, the popover's own display:none must win while it is closed. */}

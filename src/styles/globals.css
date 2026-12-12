@@ -5,6 +5,28 @@
 
 @theme {
   --font-sans: var(--noto-sans-font), sans-serif;
+  --font-display: var(--archivo-font), var(--noto-sans-font), sans-serif;
+
+  /* The gavel on the rating sheet's closing view: raised, one strike that speeds up into the hit, a small rebound. */
+  --animate-gavel-strike: gavel-strike 620ms linear both;
+
+  @keyframes gavel-strike {
+    0% {
+      transform: rotate(-38deg) translateY(-2px);
+      animation-timing-function: cubic-bezier(0.5, 0, 0.9, 0.4);
+    }
+    45% {
+      transform: rotate(9deg);
+      animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    72% {
+      transform: rotate(-3deg);
+      animation-timing-function: ease-in-out;
+    }
+    100% {
+      transform: rotate(0);
+    }
+  }
 
   /* Shadcn */
   --color-background: var(--background);
@@ -27,6 +49,11 @@
   --color-input: var(--input);
   --color-ring: var(--ring);
   --color-star: var(--star);
+  --color-star-strong: var(--star-strong);
+  --color-star-empty: var(--star-empty);
+  --color-medal-silver: var(--medal-silver);
+  --color-medal-bronze: var(--medal-bronze);
+  --color-medal-foreground: var(--medal-foreground);
   --color-success: var(--success);
   --color-warning: var(--warning);
   --color-warning-foreground: var(--warning-foreground);
@@ -71,18 +98,26 @@
   --secondary: oklch(0.97 0 0);
   --secondary-foreground: oklch(0.2092 0.1237 283.2314);
   --muted: oklch(0.9753 0.0136 299.8037);
-  --muted-foreground: oklch(0.6108 0.043 299.8154);
+  --muted-foreground: oklch(0.52 0.045 300);
   --accent: oklch(0.9753 0.0136 299.8037);
   --accent-foreground: oklch(0.2092 0.1237 283.2314);
   --destructive: oklch(0.577 0.245 27.325);
   --destructive-foreground: oklch(1 0 0);
   --border: oklch(0.9506 0.0274 299.5528);
   --input: oklch(0.9753 0.0136 299.8037);
-  --ring: oklch(0.6922 0.1818 295.0141);
+  --ring: rgb(105, 41, 255);
+  /* Stars are the ranking's currency: a bright gold fill, a deep gold for its outline and gold text or icons on light
+     surfaces (the fill alone is 1.8:1 on white), and an unset star that still reads as a control. */
   --star: oklch(0.82 0.17 85);
-  --success: oklch(0.6 0.16 150);
+  --star-strong: oklch(0.58 0.14 65);
+  --star-empty: oklch(0.62 0.045 300);
+  /* The podium: gold is --star; silver and bronze steps carry the same dark ink in both themes. */
+  --medal-silver: oklch(0.88 0.012 290);
+  --medal-bronze: oklch(0.79 0.085 55);
+  --medal-foreground: oklch(0.2092 0.1237 283.2314);
+  --success: oklch(0.52 0.14 150);
   --warning: oklch(0.95 0.06 90);
-  --warning-foreground: oklch(0.55 0.13 70);
+  --warning-foreground: oklch(0.5 0.12 70);
   --chart-1: oklch(0.81 0.1 252);
   --chart-2: oklch(0.62 0.19 260);
   --chart-3: oklch(0.55 0.22 263);
@@ -124,8 +159,10 @@
     --card-foreground: oklch(0.96 0.01 295);
     --popover: oklch(0.23 0.03 290);
     --popover-foreground: oklch(0.96 0.01 295);
+    /* Violet is both text and fill on dark surfaces. No single lightness gives white text on it and it on the
+       background 4.5:1 each, so the fill carries dark text instead (5.2:1). */
     --primary: oklch(0.63 0.22 290);
-    --primary-foreground: oklch(0.985 0 0);
+    --primary-foreground: oklch(0.14 0.03 290);
     --secondary: oklch(0.27 0.03 290);
     --secondary-foreground: oklch(0.96 0.01 295);
     --muted: oklch(0.25 0.03 290);
@@ -137,15 +174,52 @@
     --input: oklch(0.32 0.035 290);
     --ring: oklch(0.63 0.22 290);
     --star: oklch(0.84 0.16 85);
+    --star-strong: oklch(0.84 0.16 85);
+    --star-empty: oklch(0.55 0.04 295);
+    --medal-silver: oklch(0.76 0.015 290);
+    --medal-bronze: oklch(0.68 0.09 55);
     --success: oklch(0.75 0.16 150);
     --warning: oklch(0.32 0.06 80);
     --warning-foreground: oklch(0.85 0.13 85);
   }
 }
 
+/*
+ * Grows a control's hit area to at least 44x44 on touch screens without moving anything: an invisible box centred on
+ * the control (insets in % refer to the control itself). The control must be positioned (relative, absolute, ...), and
+ * an overflow-hidden ancestor or the control's own overflow clips the box.
+ */
+@utility touch-target {
+  @media (pointer: coarse) {
+    &::after {
+      content: "";
+      position: absolute;
+      inset-block: min(0px, calc((100% - 44px) / 2));
+      inset-inline: min(0px, calc((100% - 44px) / 2));
+    }
+  }
+}
+
+/* Big titles, the brand wordmark and the podium: wide and heavy. Body text and controls stay in Noto Sans. */
+@utility type-display {
+  font-family: var(--font-display);
+  font-stretch: 112%;
+  font-weight: 800;
+  letter-spacing: -0.01em;
+}
+
 @layer base {
   * {
-    @apply border-border outline-ring/50;
+    @apply border-border;
+    /* One focus ring for every control: solid, 2px, set off from the control, at least 3:1 against the page. Set on
+       every element so that controls with transition-all or transition-colors do not morph from the browser default. */
+    outline-color: var(--ring);
+    outline-width: 2px;
+    outline-offset: 2px;
+  }
+
+  :focus-visible {
+    outline-style: solid;
   }
 
   html {
@@ -173,13 +247,37 @@
   }
 }
 
-/* Unlayered, so it wins over Tailwind's animation utilities without !important. */
+/*
+ * Reduced motion keeps the cues and drops the movement: sheets and menus fade instead of sliding or zooming, the
+ * gavel's strike becomes a short fade, and loading placeholders hold still. Unlayered, so it wins over Tailwind's
+ * animation utilities without !important.
+ */
 @media (prefers-reduced-motion: reduce) {
   *,
   ::before,
   ::after {
-    animation-duration: 0.01ms;
-    animation-iteration-count: 1;
-    transition-duration: 0.01ms;
+    --tw-enter-translate-x: 0;
+    --tw-enter-translate-y: 0;
+    --tw-enter-scale: 1;
+    --tw-enter-rotate: 0;
+    --tw-exit-translate-x: 0;
+    --tw-exit-translate-y: 0;
+    --tw-exit-scale: 1;
+    --tw-exit-rotate: 0;
+    scroll-behavior: auto;
+  }
+
+  .animate-gavel-strike {
+    animation: reduced-fade-in 240ms ease-out both;
+  }
+
+  .animate-pulse {
+    animation: none;
+  }
+}
+
+@keyframes reduced-fade-in {
+  from {
+    opacity: 0;
   }
 }

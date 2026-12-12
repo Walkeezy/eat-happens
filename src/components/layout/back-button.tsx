@@ -38,7 +38,7 @@ export function BackButton({ className }: { className: string }) {
       href={target.href}
       onClick={goBack}
       className={clsx(
-        '-ml-2 h-10 touch-manipulation items-center gap-0.5 rounded-full pr-3 pl-1 text-sm font-medium text-primary transition-[background-color,scale] active:scale-95 active:bg-primary/10',
+        'relative touch-target -ml-2 h-10 touch-manipulation items-center gap-0.5 rounded-full pr-3 pl-1 text-sm font-medium text-primary transition-[background-color,scale] active:scale-95 active:bg-primary/10',
         className,
       )}
     >

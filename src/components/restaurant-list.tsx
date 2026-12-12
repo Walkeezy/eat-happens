@@ -42,7 +42,7 @@ function RestaurantRowItem({ row }: { row: RestaurantRow }) {
             <span className="text-muted-foreground">–</span>
           ) : (
             <span className="flex items-center gap-1 font-bold">
-              <Star className="size-3.5 fill-star text-star" />
+              <Star className="size-3.5 fill-star text-star-strong" />
               {row.overall.toFixed(1)}
             </span>
           )}
@@ -74,7 +74,7 @@ export function RestaurantList({ rows }: { rows: RestaurantRow[] }) {
             className="rounded-full bg-card pl-9"
           />
         </div>
-        <div className="-mx-4 overflow-x-auto px-4 [scrollbar-width:none] sm:mx-0 sm:px-0">
+        <div className="-mx-4 -my-1 overflow-x-auto px-4 py-1 [scrollbar-width:none] sm:mx-0 sm:px-0">
           <fieldset aria-label="Sortierung" className="inline-flex gap-1 rounded-full border bg-card p-1 shadow-xs">
             {sortOptions.map((option) => (
               <button
@@ -83,7 +83,7 @@ export function RestaurantList({ rows }: { rows: RestaurantRow[] }) {
                 aria-pressed={option.value === sort}
                 onClick={() => setSort(option.value)}
                 className={clsx(
-                  'rounded-full px-3 py-1.5 text-sm font-medium whitespace-nowrap transition-colors',
+                  'relative touch-target rounded-full px-3 py-1.5 text-sm font-medium whitespace-nowrap transition-colors',
                   option.value === sort
                     ? 'bg-primary text-primary-foreground'
                     : 'text-muted-foreground hover:text-foreground',

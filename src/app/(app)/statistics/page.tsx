@@ -82,13 +82,14 @@ async function YearStatisticsSections({ year, stats: statsPromise }: { year: num
 
   return hasYearStatisticsData(stats) ? (
     <div className="space-y-10">
-      {stats.yearTotals ? <YearSummaryCards totals={stats.yearTotals} /> : null}
-
+      {/* The ranking is the point of the app, so it leads the year. */}
       {yearRankings.length > 0 ? (
         <Section title={`Rangliste ${year}`}>
           <RankingTabs tabs={yearRankings} />
         </Section>
       ) : null}
+
+      {stats.yearTotals ? <YearSummaryCards totals={stats.yearTotals} /> : null}
 
       {hasTopLists ? (
         <Section title={topListsTitle(stats)}>

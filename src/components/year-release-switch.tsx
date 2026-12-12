@@ -60,7 +60,7 @@ export function YearReleaseSwitch({ year, released, canRelease, description }: P
           disabled={released || !canRelease || pending}
           onClick={() => setConfirming((value) => !value)}
           className={cn(
-            'relative inline-flex h-6 w-11 shrink-0 cursor-pointer items-center rounded-full border-2 border-transparent transition-colors outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50 disabled:cursor-not-allowed disabled:opacity-50',
+            'relative touch-target inline-flex h-6 w-11 shrink-0 cursor-pointer items-center rounded-full border-2 border-transparent transition-colors disabled:cursor-not-allowed disabled:opacity-50',
             checked ? 'bg-primary' : 'bg-foreground/15',
           )}
         >

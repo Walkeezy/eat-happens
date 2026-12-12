@@ -2,14 +2,12 @@ import { CalendarIcon, ChevronDown, ChevronRight, Star, UserRound, Wallet } from
 import NextLink from 'next/link';
 import type { FC, ReactNode } from 'react';
 import { AvatarStack } from '@/components/avatar-stack';
-import { RatingDialog } from '@/components/rating-dialog';
 import { RatingRow } from '@/components/rating-row';
 import { restaurantHref } from '@/components/restaurant-link';
-import { Button } from '@/components/shadcn/button';
 import { Card } from '@/components/shadcn/card';
 import { displayCalendarDate } from '@/lib/calendar-date';
 import { formatCurrency } from '@/lib/format';
-import { displayName } from '@/lib/user';
+import { pickedByLabel } from '@/lib/user';
 import type { EventWithDetails } from '@/types/events';
 
 type Props = {
@@ -35,7 +33,8 @@ export const EventCard: FC<Props> = ({ event, currentUserId, hideRatings }) => {
   const showAverageRating = !hideRatings && averageRating !== undefined && averageRating > 0;
   const assignedUsers = event.assignedUsers ?? [];
   const hasAssignedUsers = assignedUsers.length > 0;
-  const ratedCount = assignedUsers.filter((user) => event.ratings?.some((rating) => rating.userId === user.id)).length;
+  const ratedUserIds = new Set(event.ratings?.map((rating) => rating.userId));
+  const ratedCount = assignedUsers.filter((user) => ratedUserIds.has(user.id)).length;
 
   // content-visibility lets the browser skip layout and paint for cards below the fold; the intrinsic size keeps the scrollbar steady.
   return (
@@ -50,7 +49,7 @@ export const EventCard: FC<Props> = ({ event, currentUserId, hideRatings }) => {
         <div className="flex shrink-0 items-center gap-1">
           {!hasUnratedAssignment && showAverageRating ? (
             <div className="flex items-center gap-1 rounded-full bg-star/15 px-2 py-0.5 text-sm font-bold">
-              <Star className="size-3.5 fill-star text-star" />
+              <Star className="size-3.5 fill-star text-star-strong" />
               {averageRating.toFixed(1)}
             </div>
           ) : null}
@@ -58,45 +57,45 @@ export const EventCard: FC<Props> = ({ event, currentUserId, hideRatings }) => {
         </div>
       </div>
 
-      <div className="mt-1.5 flex flex-wrap gap-x-3 gap-y-1 text-xs text-muted-foreground">
-        <Meta icon={<CalendarIcon />}>{displayCalendarDate(event.date)}</Meta>
+      {/* Two fixed lines, so every card reads the same way: when and who chose it, then what it cost. */}
+      <div className="mt-1.5 space-y-1 text-xs text-muted-foreground">
+        <p className="flex flex-wrap gap-x-3 gap-y-1">
+          <Meta icon={<CalendarIcon />}>{displayCalendarDate(event.date)}</Meta>
+          {event.pickedByUser && <Meta icon={<UserRound />}>{pickedByLabel(event.pickedByUser, currentUserId)}</Meta>}
+        </p>
         {event.totalCost !== null && (
-          <Meta icon={<Wallet />}>
-            {formatCurrency(event.totalCost)}
-            {hasAssignedUsers && ` · Ø ${formatCurrency(Number(event.totalCost) / assignedUsers.length)}`}
-          </Meta>
+          <p>
+            <Meta icon={<Wallet />}>
+              {formatCurrency(event.totalCost)}
+              {hasAssignedUsers && ` · ${formatCurrency(Number(event.totalCost) / assignedUsers.length)} p.P.`}
+            </Meta>
+          </p>
         )}
-        {event.pickedByUser && <Meta icon={<UserRound />}>{displayName(event.pickedByUser)}</Meta>}
       </div>
 
-      {hasUnratedAssignment ? (
-        <div className="relative z-10 mt-auto pt-4">
-          <RatingDialog eventId={event.id} trigger={<Button className="w-full">Jetzt bewerten</Button>} />
-        </div>
-      ) : (
-        hasAssignedUsers && (
-          <details className="group/ratings relative z-10 mt-auto pt-3">
-            <summary className="-mx-2 flex cursor-pointer list-none items-center gap-2 rounded-lg px-2 py-1.5 hover:bg-muted [&::-webkit-details-marker]:hidden">
-              <AvatarStack users={assignedUsers} />
-              <span className="text-xs text-muted-foreground">
-                {ratedCount} / {assignedUsers.length} bewertet
-              </span>
-              <ChevronDown className="ml-auto size-4 text-muted-foreground transition-transform group-open/ratings:rotate-180" />
-            </summary>
-            <ul className="mt-2 divide-y rounded-lg bg-muted/70">
-              {assignedUsers.map((user) => (
-                <RatingRow
-                  key={user.id}
-                  user={user}
-                  rating={event.ratings?.find((rating) => rating.userId === user.id)}
-                  isCurrentUser={user.id === currentUserId}
-                  hideRatings={hideRatings}
-                  className="min-h-11 px-2 py-1.5"
-                />
-              ))}
-            </ul>
-          </details>
-        )
+      {/* Dinners the user still owes stars for are listed in OpenDinners above the cards, never as a card. */}
+      {hasAssignedUsers && (
+        <details className="group/ratings relative z-10 mt-auto pt-3">
+          <summary className="-mx-2 flex cursor-pointer list-none items-center gap-2 rounded-lg px-2 py-1.5 pointer-coarse:py-2 hover:bg-muted [&::-webkit-details-marker]:hidden">
+            <AvatarStack users={assignedUsers} ratedUserIds={ratedUserIds} />
+            <span className="text-xs text-muted-foreground">
+              {ratedCount} / {assignedUsers.length} bewertet
+            </span>
+            <ChevronDown className="ml-auto size-4 text-muted-foreground transition-transform group-open/ratings:rotate-180" />
+          </summary>
+          <ul className="mt-2 divide-y rounded-lg bg-muted/70">
+            {assignedUsers.map((user) => (
+              <RatingRow
+                key={user.id}
+                user={user}
+                rating={event.ratings?.find((rating) => rating.userId === user.id)}
+                isCurrentUser={user.id === currentUserId}
+                hideRatings={hideRatings}
+                className="min-h-11 px-2 py-1.5"
+              />
+            ))}
+          </ul>
+        </details>
       )}
     </Card>
   );

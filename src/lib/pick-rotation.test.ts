@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { determineNextPicker, pickRotation, type RotationCandidate } from './pick-rotation';
+import { determineNextPicker, pickRotation, type RotationCandidate, upcomingPickers } from './pick-rotation';
 
 const users: RotationCandidate[] = pickRotation.map((label) => ({
   id: label.toLowerCase(),
@@ -106,5 +106,34 @@ describe('determineNextPicker', () => {
     const newestFirst = [{ pickedByUserId: 'kevin' }, { pickedByUserId: 'nino' }];
 
     expect(determineNextPicker(users, newestFirst)).toMatchObject({ name: 'Marc', isMakeUpTurn: false });
+  });
+});
+
+describe('upcomingPickers', () => {
+  const names = (events: { pickedByUserId: string | null }[]) => upcomingPickers(users, events, 2).map(({ name }) => name);
+
+  it('continues the regular order after the next picker', () => {
+    // Marc is next, then Jan and Adrian.
+    expect(names(history('nino', 'kevin'))).toEqual(['Jan', 'Adrian']);
+  });
+
+  it('wraps around the end of the rotation', () => {
+    // Adrian is next, then Remo and Nino.
+    expect(names(history('nino', 'kevin', 'marc', 'jan'))).toEqual(['Remo', 'Nino']);
+  });
+
+  it('returns to the regular order after a make-up turn', () => {
+    // Jan picked in Marc's place: Marc makes up, then the order goes on after Jan.
+    expect(names(history('nino', 'kevin', 'jan'))).toEqual(['Adrian', 'Remo']);
+  });
+
+  it('never repeats someone when asked for more than the rotation holds', () => {
+    expect(upcomingPickers(users, [], 10)).toHaveLength(pickRotation.length - 1);
+  });
+
+  it('keeps the label when nobody matches it', () => {
+    const withoutJan = users.filter((user) => user.firstName !== 'Jan');
+
+    expect(upcomingPickers(withoutJan, history('nino', 'kevin'), 1)).toEqual([{ name: 'Jan', user: null }]);
   });
 });

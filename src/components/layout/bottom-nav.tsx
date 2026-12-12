@@ -30,7 +30,8 @@ export function BottomNav({ isAdmin }: { isAdmin: boolean }) {
   const scrollToTop = (event: MouseEvent<HTMLAnchorElement>) => {
     if (event.currentTarget.pathname === pathname) {
       event.preventDefault();
-      window.scrollTo({ top: 0, behavior: 'smooth' });
+      const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      window.scrollTo({ top: 0, behavior: reduceMotion ? 'instant' : 'smooth' });
     }
   };
 

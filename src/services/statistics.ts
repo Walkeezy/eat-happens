@@ -10,7 +10,7 @@ import {
   todayCalendarDate,
 } from '@/lib/calendar-date';
 import { applyRatingsVisibility, isYearPublic } from '@/lib/ratings-visibility';
-import { buildYearStatistics, type YearStatistics } from '@/lib/statistics';
+import { buildYearStatistics, type RankedRestaurant, rankedOverall, type YearStatistics } from '@/lib/statistics';
 import { displayName } from '@/lib/user';
 import { getAllConfirmedUsers } from '@/services/assignments';
 import { userSummaryColumns } from '@/services/users';
@@ -85,4 +85,26 @@ export async function getYearStatistics(
       createdOn: calendarDateOf(user.createdAt),
     })),
   });
+}
+
+/**
+ * The group ranking of a public year, best first, for the home page's standings block. A running year stays sealed
+ * until 1 January unless an admin released it early, so until then it yields an empty ranking instead of leaking
+ * scores.
+ */
+export async function getPublicYearRanking(year: number): Promise<RankedRestaurant[]> {
+  if (!isYearPublic(year, await getReleasedYears())) {
+    return [];
+  }
+
+  const { start, end } = calendarYearRange(year);
+  const events = await db.query.event.findMany({
+    columns: { id: true, restaurant: true },
+    where: and(gte(event.date, start), lte(event.date, end)),
+    with: {
+      ratings: { columns: { legacyScore: true, foodScore: true, ambienceScore: true, pricePerformanceScore: true } },
+    },
+  });
+
+  return rankedOverall(events);
 }
