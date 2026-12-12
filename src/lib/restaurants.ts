@@ -7,7 +7,7 @@ export type RestaurantRow = {
   displayDate: string;
   pickerName: string | null;
   costPerPerson: number | null;
-  /** The current year's group scores stay hidden until January, just like on the statistics page. */
+  /** The current year's group scores stay hidden until January (or until an admin releases the year), just like on the statistics page. */
   ratingsHidden: boolean;
   overall: number | undefined;
   food: number | undefined;

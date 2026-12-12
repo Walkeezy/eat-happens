@@ -1,5 +1,17 @@
 import { relations, sql } from 'drizzle-orm';
-import { boolean, check, date, index, numeric, pgTable, smallint, text, timestamp, unique } from 'drizzle-orm/pg-core';
+import {
+  boolean,
+  check,
+  date,
+  index,
+  integer,
+  numeric,
+  pgTable,
+  smallint,
+  text,
+  timestamp,
+  unique,
+} from 'drizzle-orm/pg-core';
 
 // Better-auth tables (generated schema)
 export const user = pgTable(
@@ -181,6 +193,14 @@ export const pushSubscription = pgTable(
   (table) => [index('push_subscription_user_id_idx').on(table.userId)],
 );
 
+// A year whose ratings an admin made public before it ended. Only years that are still running need a row: once a
+// year is over its ratings are public anyway. A release cannot be taken back, so rows are only ever inserted.
+export const yearRelease = pgTable('year_release', {
+  year: integer('year').primaryKey(),
+  releasedAt: timestamp('released_at').notNull().defaultNow(),
+  releasedBy: text('released_by').references(() => user.id, { onDelete: 'set null' }),
+});
+
 // Relations
 // `sessions`, `accounts` and their inverses exist for better-auth: with native joins enabled (see `src/lib/auth.ts`)
 // it loads a session together with its user in one query instead of two, and links OAuth accounts the same way.
@@ -191,6 +211,7 @@ export const userRelations = relations(user, ({ many }) => ({
   assignments: many(eventAssignment, { relationName: 'assignedUser' }),
   assignedBy: many(eventAssignment, { relationName: 'assignedByUser' }),
   pickedEvents: many(event, { relationName: 'pickedByUser' }),
+  yearReleases: many(yearRelease),
 }));
 
 export const sessionRelations = relations(session, ({ one }) => ({
@@ -242,5 +263,12 @@ export const eventAssignmentRelations = relations(eventAssignment, ({ one }) => 
     fields: [eventAssignment.assignedBy],
     references: [user.id],
     relationName: 'assignedByUser',
+  }),
+}));
+
+export const yearReleaseRelations = relations(yearRelease, ({ one }) => ({
+  releasedByUser: one(user, {
+    fields: [yearRelease.releasedBy],
+    references: [user.id],
   }),
 }));
