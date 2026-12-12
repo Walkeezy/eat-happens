@@ -24,7 +24,7 @@ export function AdminTabs() {
             href={href}
             aria-current={active ? 'page' : undefined}
             className={clsx(
-              'rounded-full py-1.5 text-center text-sm font-medium',
+              'relative touch-target rounded-full py-1.5 text-center text-sm font-medium',
               active ? 'bg-primary text-primary-foreground' : 'text-muted-foreground',
             )}
           >

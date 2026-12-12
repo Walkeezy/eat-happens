@@ -49,8 +49,9 @@ export function OpenDinners({ events, currentUserId }: Props) {
               )}
             >
               <div id={detailsId} className="min-w-0 flex-1">
-                <RestaurantLink id={event.id} className="line-clamp-2">
-                  {event.restaurant}
+                {/* The clamp sits on the inner span: on the link, its overflow would clip the link's touch area. */}
+                <RestaurantLink id={event.id} className="relative touch-target inline-block max-w-full rounded-xs align-top">
+                  <span className="line-clamp-2">{event.restaurant}</span>
                 </RestaurantLink>
                 <p className="mt-0.5 text-sm text-muted-foreground">{details}</p>
               </div>

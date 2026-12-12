@@ -45,7 +45,7 @@ export const StarVoting: FC<Props> = ({ label, score, onScoreChange, invalid, au
       {stars.map((star) => (
         <label
           key={star}
-          className="cursor-pointer touch-manipulation rounded-sm p-2 has-focus-visible:ring-[3px] has-focus-visible:ring-ring/50"
+          className="cursor-pointer touch-manipulation rounded-sm p-2 has-focus-visible:outline-solid"
           onMouseEnter={() => setHoveredStar(star)}
           onMouseLeave={() => setHoveredStar(0)}
         >

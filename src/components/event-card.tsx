@@ -70,7 +70,7 @@ export const EventCard: FC<Props> = ({ event, currentUserId, hideRatings }) => {
       {/* Dinners the user still owes stars for are listed in OpenDinners above the cards, never as a card. */}
       {hasAssignedUsers && (
         <details className="group/ratings relative z-10 mt-auto pt-3">
-          <summary className="-mx-2 flex cursor-pointer list-none items-center gap-2 rounded-lg px-2 py-1.5 hover:bg-muted [&::-webkit-details-marker]:hidden">
+          <summary className="-mx-2 flex cursor-pointer list-none items-center gap-2 rounded-lg px-2 py-1.5 pointer-coarse:py-2 hover:bg-muted [&::-webkit-details-marker]:hidden">
             <AvatarStack users={assignedUsers} />
             <span className="text-xs text-muted-foreground">
               {ratedCount} / {assignedUsers.length} bewertet

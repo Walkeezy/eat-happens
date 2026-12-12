@@ -101,7 +101,7 @@
   --destructive-foreground: oklch(1 0 0);
   --border: oklch(0.9506 0.0274 299.5528);
   --input: oklch(0.9753 0.0136 299.8037);
-  --ring: oklch(0.6922 0.1818 295.0141);
+  --ring: rgb(105, 41, 255);
   /* Stars are the ranking's currency: a bright gold fill, a deep gold for its outline and gold text or icons on light
      surfaces (the fill alone is 1.8:1 on white), and an unset star that still reads as a control. */
   --star: oklch(0.82 0.17 85);
@@ -174,9 +174,34 @@
   }
 }
 
+/*
+ * Grows a control's hit area to at least 44x44 on touch screens without moving anything: an invisible box centred on
+ * the control (insets in % refer to the control itself). The control must be positioned (relative, absolute, ...), and
+ * an overflow-hidden ancestor or the control's own overflow clips the box.
+ */
+@utility touch-target {
+  @media (pointer: coarse) {
+    &::after {
+      content: "";
+      position: absolute;
+      inset-block: min(0px, calc((100% - 44px) / 2));
+      inset-inline: min(0px, calc((100% - 44px) / 2));
+    }
+  }
+}
+
 @layer base {
   * {
-    @apply border-border outline-ring/50;
+    @apply border-border;
+    /* One focus ring for every control: solid, 2px, set off from the control, at least 3:1 against the page. Set on
+       every element so that controls with transition-all or transition-colors do not morph from the browser default. */
+    outline-color: var(--ring);
+    outline-width: 2px;
+    outline-offset: 2px;
+  }
+
+  :focus-visible {
+    outline-style: solid;
   }
 
   html {
