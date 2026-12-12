@@ -1,4 +1,4 @@
-import { notoSans } from '@/app/fonts';
+import { archivo, notoSans } from '@/app/fonts';
 import { LazyToaster } from '@/components/lazy-toaster';
 import '@/styles/globals.css';
 import type { Metadata, Viewport } from 'next';
@@ -27,7 +27,7 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
-    <html lang="de" className={`${notoSans.variable} bg-muted text-foreground antialiased`}>
+    <html lang="de" className={`${notoSans.variable} ${archivo.variable} bg-muted text-foreground antialiased`}>
       <body>
         {children}
         <LazyToaster />

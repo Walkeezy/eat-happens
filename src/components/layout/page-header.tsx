@@ -19,7 +19,7 @@ export function PageHeader({ title, eyebrow, description, actions, back }: Props
         <div className="min-w-0 space-y-1">
           {eyebrow ? <p className="text-xs font-semibold tracking-wide text-primary uppercase">{eyebrow}</p> : null}
           <div className="relative">
-            <h1 className="text-3xl font-bold tracking-tight">{title}</h1>
+            <h1 className="type-display text-3xl text-balance">{title}</h1>
             <ScreenTitle title={title} />
           </div>
           {description ? <p className="text-sm text-muted-foreground">{description}</p> : null}

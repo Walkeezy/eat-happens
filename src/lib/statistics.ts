@@ -487,3 +487,8 @@ export function buildYearStatistics(input: {
 export function hasYearStatisticsData(stats: YearStatistics): boolean {
   return Object.entries(stats).some(([section, value]) => section !== 'isClosed' && value !== undefined);
 }
+
+/** Ranks for a list sorted best first, shared on equal averages: 4.3, 3.7, 3.7, 3.3 rank 1, 2, 2, 4. */
+export function competitionRanks(ranking: { average: number }[]): number[] {
+  return ranking.map((row) => 1 + ranking.filter((other) => other.average > row.average).length);
+}

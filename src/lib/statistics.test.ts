@@ -2,7 +2,13 @@ import { describe, expect, it } from 'vitest';
 
 import { calendarYear, todayCalendarDate } from './calendar-date';
 import { applyRatingsVisibility } from './ratings-visibility';
-import { buildYearStatistics, hasYearStatisticsData, type StatisticsEvent, type StatisticsPerson } from './statistics';
+import {
+  buildYearStatistics,
+  competitionRanks,
+  hasYearStatisticsData,
+  type StatisticsEvent,
+  type StatisticsPerson,
+} from './statistics';
 
 const names: Record<string, string> = {
   anna: 'Anna',
@@ -365,5 +371,18 @@ describe('ratings visibility feeds the open year', () => {
     expect(stats.groupTop5).toBeUndefined();
     // Ben's participation is still visible - only his scores are withheld
     expect(stats.attendance?.find((row) => row.userId === 'ben')).toMatchObject({ attended: 1, eligible: 1, rate: 1 });
+  });
+});
+
+describe('competitionRanks', () => {
+  const rows = (...averages: number[]) => averages.map((average) => ({ average }));
+
+  it('numbers distinct averages in order', () => {
+    expect(competitionRanks(rows(4.3, 3.9, 3.1))).toEqual([1, 2, 3]);
+  });
+
+  it('shares a rank on equal averages and skips the places they take', () => {
+    expect(competitionRanks(rows(4.3, 3.7, 3.7, 3.3))).toEqual([1, 2, 2, 4]);
+    expect(competitionRanks(rows(3.6, 3.6, 3.1))).toEqual([1, 1, 3]);
   });
 });

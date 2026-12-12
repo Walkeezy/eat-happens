@@ -3,6 +3,7 @@ import type { FC, PropsWithChildren, ReactNode } from 'react';
 import { BackButton } from '@/components/layout/back-button';
 import { BarTitle } from '@/components/layout/bar-title';
 import { BottomNav } from '@/components/layout/bottom-nav';
+import { BrandMark } from '@/components/layout/brand-mark';
 import { Menu } from '@/components/layout/menu';
 import { NavLinks } from '@/components/layout/nav-links';
 import { ShellProvider } from '@/components/layout/shell-context';
@@ -26,11 +27,12 @@ function AppShell({ user, children }: { user: ShellUser; children: ReactNode }) 
         >
           <div className="relative mx-auto flex h-14 w-full max-w-5xl items-center gap-6 px-4 sm:px-6">
             <BackButton className="inline-flex md:hidden" />
+            <BrandMark />
             <NextLink href="/" className="hidden items-center gap-2 md:flex">
               <div className="flex aspect-square size-8 items-center justify-center rounded-lg bg-primary text-primary-foreground">
                 <Logo className="h-auto w-3.5" />
               </div>
-              <span className="truncate text-sm font-semibold">Eat Happens</span>
+              <span className="type-display truncate text-base">Eat Happens</span>
             </NextLink>
             <NavLinks isAdmin={user.isAdmin} />
             <BarTitle />
