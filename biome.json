@@ -6,7 +6,7 @@
     "useIgnoreFile": true
   },
   "files": {
-    "includes": ["**", "!drizzle", "!next-env.d.ts", "!src/assets"]
+    "includes": ["**", "!.claude", "!drizzle", "!next-env.d.ts", "!src/assets"]
   },
   "formatter": {
     "enabled": true,
