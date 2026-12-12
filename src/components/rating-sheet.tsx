@@ -84,7 +84,6 @@ export function RatingSheetProvider({ children }: { children: ReactNode }) {
         >
           {result ? (
             <RatingDone
-              date={dinner.date}
               outcome={result.outcome}
               scores={result.scores}
               onNext={(next) => setSheet({ dinner: next, result: null })}

@@ -5,16 +5,19 @@ import { db } from '@/db';
 import { event, eventAssignment, rating, user } from '@/db/schema';
 import { todayCalendarDate } from '@/lib/calendar-date';
 import type { RatingOutcome } from '@/lib/rating-outcome';
+import { shouldHideRatings } from '@/lib/ratings-visibility';
 import { displayName, pickedByLabel } from '@/lib/user';
+import { getReleasedYears } from '@/services/year-releases';
 
 /**
  * What the rating sheet shows once a rating is saved: how far the group is with this dinner (only who has rated,
- * never the scores, which stay hidden until the year's reveal), and the person's next dinner still waiting for stars.
+ * never the scores, which stay hidden until the year's reveal or an early release), and the person's next dinner
+ * still waiting for stars.
  */
 export async function getRatingOutcome(userId: string, eventId: string): Promise<RatingOutcome> {
   const picker = alias(user, 'picker');
 
-  const [guests, [next]] = await Promise.all([
+  const [guests, [next], [dinner], releasedYears] = await Promise.all([
     db
       .select({
         id: user.id,
@@ -42,6 +45,8 @@ export async function getRatingOutcome(userId: string, eventId: string): Promise
       .where(and(eq(eventAssignment.userId, userId), isNull(rating.id), lte(event.date, todayCalendarDate())))
       .orderBy(desc(event.date))
       .limit(1),
+    db.select({ date: event.date }).from(event).where(eq(event.id, eventId)).limit(1),
+    getReleasedYears(),
   ]);
 
   return {
@@ -57,5 +62,6 @@ export async function getRatingOutcome(userId: string, eventId: string): Promise
           pickedBy: pickedByLabel(next.picker?.id ? next.picker : null, userId),
         }
       : null,
+    sealed: dinner ? shouldHideRatings(dinner.date, releasedYears) : false,
   };
 }

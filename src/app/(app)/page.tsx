@@ -19,14 +19,15 @@ import { verifySession } from '@/lib/verify-session';
 import { getAllConfirmedUsers } from '@/services/assignments';
 import { getEvents } from '@/services/events';
 import { vapidPublicKey } from '@/services/push';
-import { getClosedYearRanking } from '@/services/statistics';
+import { getPublicYearRanking } from '@/services/statistics';
+import { getReleasedYears } from '@/services/year-releases';
 
 export default async function HomePage() {
   // The queries start right away; only the ratings-visibility step waits for the verified session.
   const sessionPromise = verifySession();
   const today = todayCalendarDate();
   const year = calendarYear(today);
-  const [{ session }, events, confirmedUsers, lastYearRanking] = await Promise.all([
+  const [{ session }, events, confirmedUsers, releasedYears, yearRanking, lastYearRanking] = await Promise.all([
     sessionPromise,
     getEvents({
       upToDate: today,
@@ -34,7 +35,10 @@ export default async function HomePage() {
       currentUserId: sessionPromise.then(({ user }) => user.id),
     }),
     getAllConfirmedUsers(),
-    getClosedYearRanking(year - 1),
+    getReleasedYears(),
+    // Empty while the year is sealed; filled once an admin released it early.
+    getPublicYearRanking(year),
+    getPublicYearRanking(year - 1),
   ]);
   const nextPicker = determineNextPicker(confirmedUsers, events);
   const upcoming = upcomingPickers(confirmedUsers, events, 2);
@@ -61,7 +65,7 @@ export default async function HomePage() {
           key={event.id}
           event={event}
           currentUserId={session.user.id}
-          hideRatings={shouldHideRatings(event.date)}
+          hideRatings={shouldHideRatings(event.date, releasedYears)}
         />
       ))}
     </div>
@@ -80,6 +84,7 @@ export default async function HomePage() {
             phase={revealPhase(today)}
             year={year}
             progress={ratingProgress(events, today)}
+            yearRanking={yearRanking}
             lastYearRanking={lastYearRanking}
           />
         ) : null}
@@ -103,7 +108,11 @@ export default async function HomePage() {
               title={hasOpenEvents ? `Weitere Dinner ${year}` : `Dinner ${year}`}
               badge={<Badge variant="outline">{yearEvents.length}</Badge>}
             >
-              <p className="-mt-1 text-sm text-muted-foreground">Die Wertungen {year} bleiben bis 1.&nbsp;Januar geheim.</p>
+              {releasedYears.has(year) ? null : (
+                <p className="-mt-1 text-sm text-muted-foreground">
+                  Die Wertungen {year} bleiben bis 1.&nbsp;Januar geheim.
+                </p>
+              )}
               {renderGrid(yearEvents)}
             </Section>
           ) : hasOpenThisYear ? null : (

@@ -13,10 +13,12 @@ import { TopLists } from '@/components/statistics/top-lists';
 import { YearChips } from '@/components/statistics/year-chips';
 import { YearSummaryCards } from '@/components/statistics/year-totals';
 import { YearRankingTable } from '@/components/year-ranking-table';
-import { isClosedCalendarYear, parseYearParam, resolveStatisticsYear } from '@/lib/calendar-date';
+import { parseYearParam, resolveStatisticsYear } from '@/lib/calendar-date';
+import { isYearPublic } from '@/lib/ratings-visibility';
 import { hasYearStatisticsData, type YearStatistics } from '@/lib/statistics';
 import { verifySession } from '@/lib/verify-session';
 import { getEventYears, getYearStatistics } from '@/services/statistics';
+import { getReleasedYears } from '@/services/year-releases';
 
 type Props = {
   searchParams: Promise<{ year?: string }>;
@@ -51,7 +53,7 @@ export default async function StatisticsPage({ searchParams }: Props) {
   // Marks the promise as handled in case the session redirects or the guess is discarded; awaiting it still throws.
   void guessedStats.catch(() => undefined);
 
-  const [, years] = await Promise.all([sessionPromise, getEventYears()]);
+  const [, years, releasedYears] = await Promise.all([sessionPromise, getEventYears(), getReleasedYears()]);
   const year = resolveStatisticsYear(yearParam, years);
   const stats = year === guessedYear ? guessedStats : getYearStatistics(year, currentUserId);
 
@@ -60,7 +62,7 @@ export default async function StatisticsPage({ searchParams }: Props) {
       <PageHeader title="Statistiken" />
       <div className="mb-8 space-y-2">
         <YearChips years={years} selectedYear={year} />
-        {isClosedCalendarYear(year) ? null : (
+        {isYearPublic(year, releasedYears) ? null : (
           <p className="text-sm text-muted-foreground">Die Gruppen-Rangliste gibt’s ab 1. Januar.</p>
         )}
       </div>

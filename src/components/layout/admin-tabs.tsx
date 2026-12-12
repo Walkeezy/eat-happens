@@ -7,6 +7,7 @@ import { usePathname } from 'next/navigation';
 const tabs = [
   { href: '/events', label: 'Events' },
   { href: '/users', label: 'Benutzer' },
+  { href: '/release', label: 'Statistiken' },
 ] as const;
 
 /** On phones the bottom bar has a single "Admin" tab, so the admin pages switch between each other here. */
@@ -14,7 +15,7 @@ export function AdminTabs() {
   const pathname = usePathname();
 
   return (
-    <nav aria-label="Admin" className="mb-4 grid grid-cols-2 gap-1 rounded-full border bg-card p-1 shadow-xs md:hidden">
+    <nav aria-label="Admin" className="mb-4 grid grid-cols-3 gap-1 rounded-full border bg-card p-1 shadow-xs md:hidden">
       {tabs.map(({ href, label }) => {
         const active = pathname.startsWith(href);
 

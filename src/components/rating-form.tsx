@@ -10,7 +10,6 @@ import { Form, FormField, FormItem, FormLabel } from '@/components/shadcn/form';
 import { StarVoting } from '@/components/star-voting';
 import { ratingCategories, scoreLabels } from '@/lib/constants';
 import { type DinnerToRate, joinNames, progressLine, type RatingOutcome } from '@/lib/rating-outcome';
-import { shouldHideRatings } from '@/lib/ratings-visibility';
 import { type RatingFormData, ratingSchema } from '@/lib/schemas';
 
 type Props = {
@@ -157,7 +156,6 @@ export function RatingForm({ eventId, onSaved }: Props) {
 }
 
 type DoneProps = {
-  date: string;
   outcome: RatingOutcome;
   scores: RatingFormData;
   onNext: (next: DinnerToRate) => void;
@@ -168,7 +166,7 @@ type DoneProps = {
  * The sheet's closing view after a rating: the verdict is in (one gavel strike), the person's own stars, how far
  * the group is, and straight on to the next dinner that still waits, if there is one.
  */
-export function RatingDone({ date, outcome, scores, onNext, onClose }: DoneProps) {
+export function RatingDone({ outcome, scores, onNext, onClose }: DoneProps) {
   const actionRef = useRef<HTMLButtonElement>(null);
   const { next } = outcome;
 
@@ -186,7 +184,7 @@ export function RatingDone({ date, outcome, scores, onNext, onClose }: DoneProps
         </div>
         <div className="min-w-0 space-y-1">
           <p className="font-semibold">Merci, deine Stimme zählt.</p>
-          <p className="text-sm text-muted-foreground">{progressLine(outcome, shouldHideRatings(date))}</p>
+          <p className="text-sm text-muted-foreground">{progressLine(outcome)}</p>
         </div>
       </div>
 

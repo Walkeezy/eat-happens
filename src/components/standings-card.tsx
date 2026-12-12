@@ -8,9 +8,11 @@ import type { RankedRestaurant } from '@/lib/statistics';
 
 type Props = {
   phase: RevealPhase;
-  /** The current, still sealed year and how many of its ratings are in. */
+  /** The current year and how many of its ratings are in. */
   year: number;
   progress: { rated: number; total: number };
+  /** The current year's ranking, best first; empty while the year is sealed (no admin released it early). */
+  yearRanking: RankedRestaurant[];
   /** The last closed year's ranking, best first; empty when that year has no ratings. */
   lastYearRanking: RankedRestaurant[];
 };
@@ -19,20 +21,26 @@ const score = (value: number) => value.toFixed(1);
 
 /**
  * The ranking on the home page without breaking the seal: how many of this year's ratings are in, last year's
- * winner, a countdown in December and the fresh verdict in January. The whole card leads to the statistics.
+ * winner, a countdown in December and the fresh verdict in January. Once an admin released the current year early,
+ * its verdict takes over right away. The whole card leads to the statistics.
  */
-export function StandingsCard({ phase, year, progress, lastYearRanking }: Props) {
+export function StandingsCard({ phase, year, progress, yearRanking, lastYearRanking }: Props) {
   const lastYear = year - 1;
-  const winners = yearWinners(lastYearRanking);
+  const isReleased = yearRanking.length > 0;
+  const lastYearWinners = yearWinners(lastYearRanking);
   const hasProgress = progress.total > 0;
-  const isVerdict = phase.kind === 'verdict' && winners.length > 0;
+  const isVerdict = isReleased || (phase.kind === 'verdict' && lastYearWinners.length > 0);
+  // The verdict on show: the released current year, else last year's.
+  const verdictYear = isReleased ? year : lastYear;
+  const ranking = isReleased ? yearRanking : lastYearRanking;
+  const winners = isReleased ? yearWinners(yearRanking) : lastYearWinners;
 
   if (!hasProgress && winners.length === 0) {
     return null;
   }
 
   const title = isVerdict
-    ? `Das Urteil ${lastYear} ist gefallen`
+    ? `Das Urteil ${verdictYear} ist gefallen`
     : phase.kind === 'countdown'
       ? phase.daysLeft === 1
         ? 'Morgen wird enthüllt'
@@ -45,8 +53,8 @@ export function StandingsCard({ phase, year, progress, lastYearRanking }: Props)
       : `${progress.rated} von ${progress.total} Bewertungen für ${year} sind drin.`;
 
   const winnerNames = joinNames(winners.map((row) => row.restaurant));
-  const runnersUp = lastYearRanking.slice(winners.length, winners.length + 2);
-  const href = (isVerdict ? `/statistics?year=${lastYear}` : '/statistics') as Route;
+  const runnersUp = ranking.slice(winners.length, winners.length + 2);
+  const href = (isVerdict ? `/statistics?year=${verdictYear}` : '/statistics') as Route;
 
   return (
     <section

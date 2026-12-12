@@ -15,6 +15,8 @@ export type RatingOutcome = {
   missing: string[];
   /** The person's newest dinner still waiting for their stars, if any. */
   next: DinnerToRate | null;
+  /** Whether the dinner's scores are still sealed: its year is running and no admin released it early. */
+  sealed: boolean;
 };
 
 /** "Marc", "Marc und Nino", "Jan, Marc und Nino". */
@@ -24,11 +26,11 @@ export function joinNames(names: string[]): string {
 
 /**
  * The group's progress after a rating, in the voice of the group. Only who has rated is told, never how: scores
- * of the current year stay sealed until the reveal on 1 January.
+ * of the current year stay sealed until the reveal on 1 January, unless an admin released the year early.
  */
-export function progressLine({ rated, total, missing }: RatingOutcome, sealedUntilNewYear: boolean): string {
+export function progressLine({ rated, total, missing, sealed }: RatingOutcome): string {
   if (missing.length === 0) {
-    return sealedUntilNewYear
+    return sealed
       ? `Alle ${total} haben bewertet. Das Ergebnis gibt's am 1. Januar.`
       : `Alle ${total} haben bewertet. Das Urteil steht.`;
   }
