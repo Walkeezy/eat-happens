@@ -50,7 +50,6 @@ export default async function EventsPage() {
   return (
     <>
       <PageHeader
-        eyebrow="Admin"
         title="Events"
         description={`${events.length} Dinner erfasst`}
         actions={

@@ -51,8 +51,11 @@ export default async function HomePage() {
   const hasOpenEvents = openEvents.length > 0;
   const hasOpenThisYear = openEvents.some((event) => calendarYear(event.date) === year);
 
+  // One or two dinners fill the row instead of leaving a lone card in a three-column grid.
+  const gridColumns = (count: number) =>
+    count >= 3 ? 'sm:grid-cols-2 lg:grid-cols-3' : count === 2 ? 'sm:grid-cols-2' : '';
   const renderGrid = (gridEvents: typeof events) => (
-    <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
+    <div className={`grid grid-cols-1 gap-3 ${gridColumns(gridEvents.length)}`}>
       {gridEvents.map((event) => (
         <EventCard
           key={event.id}
@@ -66,7 +69,7 @@ export default async function HomePage() {
 
   return (
     <>
-      <PageHeader title={`Hoi ${displayName(session.user)}`} />
+      <PageHeader title={`Hoi ${displayName(session.user)}`} barTitle="Übersicht" />
 
       <div className="space-y-3">
         {/* While ratings are owed, they lead; who picks next is the quieter, secondary news. */}

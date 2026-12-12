@@ -247,13 +247,37 @@
   }
 }
 
-/* Unlayered, so it wins over Tailwind's animation utilities without !important. */
+/*
+ * Reduced motion keeps the cues and drops the movement: sheets and menus fade instead of sliding or zooming, the
+ * gavel's strike becomes a short fade, and loading placeholders hold still. Unlayered, so it wins over Tailwind's
+ * animation utilities without !important.
+ */
 @media (prefers-reduced-motion: reduce) {
   *,
   ::before,
   ::after {
-    animation-duration: 0.01ms;
-    animation-iteration-count: 1;
-    transition-duration: 0.01ms;
+    --tw-enter-translate-x: 0;
+    --tw-enter-translate-y: 0;
+    --tw-enter-scale: 1;
+    --tw-enter-rotate: 0;
+    --tw-exit-translate-x: 0;
+    --tw-exit-translate-y: 0;
+    --tw-exit-scale: 1;
+    --tw-exit-rotate: 0;
+    scroll-behavior: auto;
+  }
+
+  .animate-gavel-strike {
+    animation: reduced-fade-in 240ms ease-out both;
+  }
+
+  .animate-pulse {
+    animation: none;
+  }
+}
+
+@keyframes reduced-fade-in {
+  from {
+    opacity: 0;
   }
 }

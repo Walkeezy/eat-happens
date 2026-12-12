@@ -30,12 +30,19 @@ export function TopLists({ personal, group }: { personal?: TopRestaurant[]; grou
 function TopList({ title, rows, overlapIds }: List) {
   return (
     <div className="rounded-xl border bg-card p-4">
-      <h3 className="mb-3 text-sm font-medium text-muted-foreground">{title}</h3>
-      <ol className="space-y-2">
+      <h3 className="mb-2 text-sm font-medium text-muted-foreground">{title}</h3>
+      {/* The whole row is the link's target (its overlay), tall enough for a thumb on touch screens. */}
+      <ol className="-mx-2 space-y-0.5 pointer-coarse:space-y-0">
         {rows.map((row, index) => (
-          <li key={row.id} className="flex items-center justify-between gap-3 text-sm">
+          <li
+            key={row.id}
+            className="relative flex min-h-8 items-center justify-between gap-3 rounded-md px-2 text-sm hover:bg-muted pointer-coarse:min-h-11"
+          >
             <span className={cn('truncate font-medium', overlapIds.has(row.id) && 'text-primary')}>
-              {index + 1}. <RestaurantLink id={row.id}>{row.restaurant}</RestaurantLink>
+              {index + 1}.{' '}
+              <RestaurantLink id={row.id} className="after:absolute after:inset-0 after:rounded-md">
+                {row.restaurant}
+              </RestaurantLink>
             </span>
             <span className="font-bold">{row.score.toFixed(1)}</span>
           </li>

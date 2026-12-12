@@ -24,7 +24,6 @@ export default async function UsersPage() {
   return (
     <>
       <PageHeader
-        eyebrow="Admin"
         title="Benutzer"
         description={pendingCount > 0 ? `${pendingCount} warten auf Bestätigung` : `${users.length} Benutzer`}
       />
