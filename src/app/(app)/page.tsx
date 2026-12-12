@@ -72,7 +72,9 @@ export default async function HomePage() {
 
       <div className="space-y-3">
         <NextPickerBanner {...nextPicker} />
-        {lastDinnerNeedsRating && lastAssignedEvent ? <RateLastDinnerBanner event={lastAssignedEvent} /> : null}
+        {lastDinnerNeedsRating && lastAssignedEvent ? (
+          <RateLastDinnerBanner event={lastAssignedEvent} currentUserId={session.user.id} />
+        ) : null}
         {pushKey ? <PushBanner publicKey={pushKey} /> : null}
       </div>
 
@@ -82,8 +84,8 @@ export default async function HomePage() {
             <EmptyMedia variant="icon">
               <CalendarOff />
             </EmptyMedia>
-            <EmptyTitle>Keine Events gefunden</EmptyTitle>
-            <EmptyDescription>Es wurden noch keine Events erstellt.</EmptyDescription>
+            <EmptyTitle>Noch kein Dinner</EmptyTitle>
+            <EmptyDescription>Sobald das erste Dinner eingetragen ist, wird hier bewertet.</EmptyDescription>
           </EmptyHeader>
         </Empty>
       ) : (
@@ -96,7 +98,7 @@ export default async function HomePage() {
 
           {otherEvents.length > 0 && (
             <Section
-              title={unratedEvents.length > 0 ? 'Alle anderen Events' : 'Alle Events'}
+              title={unratedEvents.length > 0 ? 'Alle anderen Dinner' : 'Alle Dinner'}
               badge={<Badge variant="outline">{otherEvents.length}</Badge>}
             >
               <div className="space-y-2">

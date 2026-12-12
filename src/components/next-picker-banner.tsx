@@ -25,13 +25,12 @@ export const NextPickerBanner: FC<NextPicker> = ({ name, user, isMakeUpTurn }) =
           </div>
         )
       }
-      title={
-        <>
-          <span className="block text-xs font-semibold tracking-wide text-primary uppercase">Nächstes Restaurant</span>
-          <span className="text-lg">{pickerName} wählt aus</span>
-        </>
+      title={<span className="text-lg">{pickerName} ist dran mit Aussuchen</span>}
+      description={
+        isMakeUpTurn
+          ? 'Nachholrunde: Letztes Mal übersprungen, jetzt erst recht.'
+          : 'Die Reihenfolge ist fix, Ausreden zählen nicht.'
       }
-      description={isMakeUpTurn ? 'Nachholen – beim letzten Mal übersprungen' : 'Gemäss fixer Reihenfolge'}
     />
   );
 };

@@ -17,7 +17,7 @@ export async function saveRatingAction(data: CreateRatingData): Promise<ActionRe
 
     const isAssigned = await isUserAssignedToEvent(session.user.id, validatedData.eventId);
     if (!isAssigned) {
-      throw new AppError('Du kannst nur Events bewerten, denen du zugewiesen bist');
+      throw new AppError('Bewerten kannst du nur Dinner, bei denen du dabei warst.');
     }
 
     await saveRating(session.user.id, validatedData);

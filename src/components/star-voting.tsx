@@ -1,5 +1,6 @@
 import { Star } from 'lucide-react';
 import { type FC, useState } from 'react';
+import { scoreLabels } from '@/lib/constants';
 import { cn } from '@/lib/shadcn-utils';
 
 type Props = {
@@ -17,11 +18,13 @@ export const StarVoting: FC<Props> = ({ score, onScoreChange }) => {
           key={star}
           type="button"
           className="touch-manipulation rounded-sm p-2"
+          aria-label={`${star} ${star === 1 ? 'Stern' : 'Sterne'}: ${scoreLabels[star]}`}
           onClick={() => onScoreChange(star)}
           onMouseEnter={() => setHoveredStar(star)}
           onMouseLeave={() => setHoveredStar(0)}
         >
           <Star
+            aria-hidden
             className={cn(
               'size-8 transition-all active:scale-125',
               star <= (hoveredStar || score) ? 'fill-star text-star' : 'text-muted-foreground/40',

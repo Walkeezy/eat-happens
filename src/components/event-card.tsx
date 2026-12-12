@@ -9,7 +9,7 @@ import { Button } from '@/components/shadcn/button';
 import { Card } from '@/components/shadcn/card';
 import { displayCalendarDate } from '@/lib/calendar-date';
 import { formatCurrency } from '@/lib/format';
-import { displayName } from '@/lib/user';
+import { pickedByLabel } from '@/lib/user';
 import type { EventWithDetails } from '@/types/events';
 
 type Props = {
@@ -63,15 +63,21 @@ export const EventCard: FC<Props> = ({ event, currentUserId, hideRatings }) => {
         {event.totalCost !== null && (
           <Meta icon={<Wallet />}>
             {formatCurrency(event.totalCost)}
-            {hasAssignedUsers && ` · Ø ${formatCurrency(Number(event.totalCost) / assignedUsers.length)}`}
+            {hasAssignedUsers && ` · ${formatCurrency(Number(event.totalCost) / assignedUsers.length)} p.P.`}
           </Meta>
         )}
-        {event.pickedByUser && <Meta icon={<UserRound />}>{displayName(event.pickedByUser)}</Meta>}
+        {event.pickedByUser && <Meta icon={<UserRound />}>{pickedByLabel(event.pickedByUser, currentUserId)}</Meta>}
       </div>
 
       {hasUnratedAssignment ? (
         <div className="relative z-10 mt-auto pt-4">
-          <RatingDialog eventId={event.id} trigger={<Button className="w-full">Jetzt bewerten</Button>} />
+          <RatingDialog
+            eventId={event.id}
+            restaurant={event.restaurant}
+            date={event.date}
+            pickedBy={pickedByLabel(event.pickedByUser, currentUserId)}
+            trigger={<Button className="w-full">Jetzt bewerten</Button>}
+          />
         </div>
       ) : (
         hasAssignedUsers && (

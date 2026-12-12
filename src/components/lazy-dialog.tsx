@@ -10,6 +10,8 @@ const DialogShell = dynamic(loadDialogShell, { ssr: false, loading: () => null }
 
 type Props = {
   title: string;
+  /** Optional line under the title. */
+  description?: string;
   /** A single element, usually a Button; it gets the click handler and the dialog semantics. */
   trigger: ReactNode;
   /** Starts fetching the form's chunk; called together with the dialog's own chunk. Must be a stable function. */
@@ -23,7 +25,7 @@ type Props = {
  * zod) arrive in their own chunks: fetched on hover or focus, once the browser is idle, or at the latest on the
  * first tap - so none of it sits in the first-load bundle of the pages that show the trigger.
  */
-export function LazyDialog({ title, trigger, preloadForm, children }: Props) {
+export function LazyDialog({ title, description, trigger, preloadForm, children }: Props) {
   const [open, setOpen] = useState(false);
   // Stays true after the first open, so closing plays the exit animation instead of unmounting the sheet at once.
   const [mounted, setMounted] = useState(false);
@@ -69,7 +71,7 @@ export function LazyDialog({ title, trigger, preloadForm, children }: Props) {
         {trigger}
       </Slot>
       {mounted ? (
-        <DialogShell open={open} onOpenChange={setOpen} title={title}>
+        <DialogShell open={open} onOpenChange={setOpen} title={title} description={description}>
           {children(close)}
         </DialogShell>
       ) : null}

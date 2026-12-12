@@ -5,18 +5,24 @@ import { useForm } from 'react-hook-form';
 import { toast } from 'sonner';
 import { saveRatingAction } from '@/actions/ratings';
 import { Button } from '@/components/shadcn/button';
-import { Form, FormField, FormItem, FormLabel, FormMessage } from '@/components/shadcn/form';
+import { Form, FormField, FormItem, FormLabel } from '@/components/shadcn/form';
 import { StarVoting } from '@/components/star-voting';
-import { ratingCategories } from '@/lib/constants';
+import { ratingCategories, scoreLabels } from '@/lib/constants';
 import { type RatingFormData, ratingSchema } from '@/lib/schemas';
 
 type Props = {
   eventId: string;
+  restaurant: string;
   onSaved: () => void;
 };
 
+/** "Essen", "Essen und Preis-Leistung", "Essen, Ambiente/Service und Preis-Leistung". */
+function joinLabels(labels: string[]): string {
+  return labels.length < 2 ? labels.join('') : `${labels.slice(0, -1).join(', ')} und ${labels.at(-1)}`;
+}
+
 /** Loaded on demand by RatingDialog, so react-hook-form and zod stay out of the first page load. */
-export function RatingForm({ eventId, onSaved }: Props) {
+export function RatingForm({ eventId, restaurant, onSaved }: Props) {
   const form = useForm<RatingFormData>({
     resolver: zodResolver(ratingSchema),
     defaultValues: {
@@ -35,9 +41,13 @@ export function RatingForm({ eventId, onSaved }: Props) {
       return;
     }
 
-    toast.success('Bewertung wurde gespeichert');
+    toast.success(`Merci! Deine Bewertung für ${restaurant} ist drin.`);
     onSaved();
   };
+
+  // One message for every category still without stars, instead of the same line under each of them.
+  const { errors } = form.formState;
+  const missing = ratingCategories.filter(({ key }) => errors[key]).map(({ label }) => label);
 
   return (
     <Form {...form}>
@@ -49,23 +59,38 @@ export function RatingForm({ eventId, onSaved }: Props) {
             name={key}
             render={({ field }) => (
               <FormItem>
-                <FormLabel>{label}</FormLabel>
-                {/* field.onChange (not setValue) re-validates, so "Bitte gib eine Bewertung ab" clears on the first star. */}
+                <div className="flex items-baseline justify-between gap-3">
+                  <FormLabel>{label}</FormLabel>
+                  <span aria-live="polite" className="text-sm font-medium">
+                    {scoreLabels[field.value] ?? ''}
+                  </span>
+                </div>
+                {/* field.onChange (not setValue) re-validates, so the missing-categories message updates on the first star. */}
                 <StarVoting score={field.value} onScoreChange={field.onChange} />
-                <FormMessage />
               </FormItem>
             )}
           />
         ))}
 
-        {form.formState.errors.root ? (
-          <div className="text-sm text-destructive">{form.formState.errors.root.message}</div>
+        {missing.length > 0 ? (
+          <p role="alert" className="text-sm text-destructive">
+            Fehlt noch: {joinLabels(missing)}.
+          </p>
         ) : null}
 
-        <div className="flex justify-center pt-2">
+        {errors.root ? (
+          <p role="alert" className="text-sm text-destructive">
+            {errors.root.message}
+          </p>
+        ) : null}
+
+        <div className="flex flex-col items-center gap-2 pt-2">
           <Button type="submit" disabled={form.formState.isSubmitting} className="w-full sm:w-auto">
             {form.formState.isSubmitting ? 'Speichere...' : 'Bewertung abgeben'}
           </Button>
+          <p className="text-center text-xs text-muted-foreground">
+            Abgegeben ist abgegeben: Ändern geht danach nicht mehr.
+          </p>
         </div>
       </form>
     </Form>

@@ -13,7 +13,7 @@ import { calendarYear, displayCalendarDate } from '@/lib/calendar-date';
 import { ratingCategories } from '@/lib/constants';
 import { formatCurrency } from '@/lib/format';
 import type { RestaurantDetail } from '@/lib/restaurant-detail';
-import { displayName } from '@/lib/user';
+import { pickedByLabel } from '@/lib/user';
 import { verifySession } from '@/lib/verify-session';
 import { getRestaurantDetail, getYearRank } from '@/services/restaurants';
 
@@ -39,7 +39,7 @@ export default async function RestaurantDetailPage({ params }: Props) {
 
   const { event, detail } = result;
   const assignedUsers = event.assignedUsers ?? [];
-  const pickerName = event.pickedByUser ? displayName(event.pickedByUser) : null;
+  const pickedBy = pickedByLabel(event.pickedByUser, session.user.id);
   const canRate =
     assignedUsers.some((user) => user.id === session.user.id) &&
     !event.ratings?.some((rating) => rating.userId === session.user.id);
@@ -49,15 +49,16 @@ export default async function RestaurantDetailPage({ params }: Props) {
       <PageHeader
         back
         title={event.restaurant}
-        description={[displayCalendarDate(event.date), pickerName ? `gewählt von ${pickerName}` : null]
-          .filter(Boolean)
-          .join(' · ')}
+        description={[displayCalendarDate(event.date), pickedBy].filter(Boolean).join(' · ')}
       />
 
       <div className="space-y-6">
         {canRate ? (
           <RatingDialog
             eventId={event.id}
+            restaurant={event.restaurant}
+            date={event.date}
+            pickedBy={pickedBy}
             trigger={
               <Button size="lg" className="w-full sm:w-auto">
                 <Star />

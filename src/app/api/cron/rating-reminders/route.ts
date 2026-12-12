@@ -33,8 +33,8 @@ export async function GET(request: Request) {
     missing.map(({ userId, eventId, restaurant }) =>
       sendPush(
         {
-          title: `Wie war's im ${restaurant}?`,
-          body: 'Du hast das Dinner noch nicht bewertet.',
+          title: `${restaurant}: Wie war's?`,
+          body: 'Deine Bewertung fehlt noch. Ein paar Sterne, und du bist durch.',
           url: restaurantHref(eventId),
         },
         userId,
