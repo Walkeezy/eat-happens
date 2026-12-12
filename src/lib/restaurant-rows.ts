@@ -1,5 +1,5 @@
 import { displayCalendarDate } from './calendar-date';
-import { shouldHideRatings } from './ratings-visibility';
+import { type ReleasedYears, shouldHideRatings } from './ratings-visibility';
 import type { RestaurantRow } from './restaurants';
 import { eventOverall, type RatingScores, scoreAverage } from './scores';
 import { costPerPerson } from './statistics';
@@ -15,9 +15,9 @@ type RestaurantEvent = {
 };
 
 /** Server side: turns dinners into the rows the restaurant list renders. Kept apart from the list's own module so the browser bundle does not pull in the scoring and statistics code. */
-export function buildRestaurantRows(events: RestaurantEvent[]): RestaurantRow[] {
+export function buildRestaurantRows(events: RestaurantEvent[], releasedYears: ReleasedYears): RestaurantRow[] {
   return events.map((event) => {
-    const ratingsHidden = shouldHideRatings(event.date);
+    const ratingsHidden = shouldHideRatings(event.date, releasedYears);
     const score = (value: number | undefined) => (ratingsHidden ? undefined : value);
 
     return {

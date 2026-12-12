@@ -1,4 +1,4 @@
-import { shouldHideRatings } from './ratings-visibility';
+import { type ReleasedYears, shouldHideRatings } from './ratings-visibility';
 import { eventOverall, type RatingScores, ratingOverall, scoreAverage, scoreRange } from './scores';
 import { costPerPerson } from './statistics';
 
@@ -14,7 +14,7 @@ type DetailEvent = {
 };
 
 export type RestaurantDetail = {
-  /** The current year's group scores stay hidden until January, just like on the statistics page. */
+  /** The current year's group scores stay hidden until January (or until an admin releases the year), just like on the statistics page. */
   ratingsHidden: boolean;
   overall: number | undefined;
   food: number | undefined;
@@ -28,8 +28,8 @@ export type RestaurantDetail = {
 
 const personName = (person: DetailPerson) => person.name ?? person.email;
 
-export function buildRestaurantDetail(event: DetailEvent): RestaurantDetail {
-  const ratingsHidden = shouldHideRatings(event.date);
+export function buildRestaurantDetail(event: DetailEvent, releasedYears: ReleasedYears): RestaurantDetail {
+  const ratingsHidden = shouldHideRatings(event.date, releasedYears);
   const ratings = event.ratings ?? [];
   const assigned = event.assignedUsers ?? [];
   const score = <T>(value: T) => (ratingsHidden ? undefined : value);

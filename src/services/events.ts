@@ -4,11 +4,12 @@ import { nanoid } from 'nanoid';
 import { type DbClient, db } from '@/db';
 import { event } from '@/db/schema';
 import { AppError } from '@/lib/action-result';
-import { applyRatingsVisibility } from '@/lib/ratings-visibility';
+import { applyRatingsVisibility, type ReleasedYears } from '@/lib/ratings-visibility';
 import type { EventWithAssignmentsData } from '@/lib/schemas';
 import { scoreAverage } from '@/lib/scores';
 import { assertConfirmedUsers, assignMultipleUsers, updateEventAssignments } from '@/services/assignments';
 import { userSummaryColumns } from '@/services/users';
+import { assertYearOpenForDinner, getReleasedYears } from '@/services/year-releases';
 import type { CreateEventData, Event, EventRating, EventWithDetails, UpdateEventData } from '@/types/events';
 
 const ratingScoreColumns = {
@@ -63,7 +64,11 @@ type GetEventsOptions = {
   currentUserId?: string | Promise<string>;
 };
 
-function toEventWithDetails({ assignments, ...evt }: EventRow, currentUserId?: string): EventWithDetails {
+function toEventWithDetails(
+  { assignments, ...evt }: EventRow,
+  releasedYears: ReleasedYears,
+  currentUserId?: string,
+): EventWithDetails {
   const ratings = evt.ratings ?? [];
 
   return applyRatingsVisibility(
@@ -87,27 +92,30 @@ function toEventWithDetails({ assignments, ...evt }: EventRow, currentUserId?: s
       averagePricePerformanceRating: scoreAverage(ratings, 'pricePerformanceScore'),
       totalRatings: ratings.length,
     },
+    releasedYears,
     currentUserId,
   );
 }
 
 export async function getEvents({ upToDate, shape, currentUserId }: GetEventsOptions): Promise<EventWithDetails[]> {
   const where: SQL | undefined = upToDate ? lte(event.date, upToDate) : undefined;
-  const [rows, userId] = await Promise.all([
+  const [rows, releasedYears, userId] = await Promise.all([
     db.query.event.findMany({ where, orderBy: [desc(event.date)], with: eventShapes[shape] }),
+    getReleasedYears(),
     currentUserId,
   ]);
 
-  return (rows as EventRow[]).map((row) => toEventWithDetails(row, userId));
+  return (rows as EventRow[]).map((row) => toEventWithDetails(row, releasedYears, userId));
 }
 
 export async function getEvent(eventId: string, currentUserId?: string | Promise<string>): Promise<EventWithDetails | null> {
-  const [row, userId] = await Promise.all([
+  const [row, releasedYears, userId] = await Promise.all([
     db.query.event.findFirst({ where: eq(event.id, eventId), with: eventShapes.detail }),
+    getReleasedYears(),
     currentUserId,
   ]);
 
-  return row ? toEventWithDetails(row as EventRow, userId) : null;
+  return row ? toEventWithDetails(row as EventRow, releasedYears, userId) : null;
 }
 
 /** The picker dropdown only offers confirmed users; this keeps a hand-crafted payload from reaching the FK. */
@@ -151,6 +159,7 @@ async function updateEvent(eventId: string, data: UpdateEventData, client: DbCli
 
 export async function createEventWithAssignments(assignedBy: string, data: EventWithAssignmentsData) {
   return db.transaction(async (tx) => {
+    await assertYearOpenForDinner(data.date, tx);
     await assertConfirmedPicker(data.pickedByUserId, tx);
     const created = await createEvent(data, tx);
     const assignments = await assignMultipleUsers(assignedBy, created.id, data.assignedUserIds, tx);
@@ -164,6 +173,12 @@ export async function createEventWithAssignments(assignedBy: string, data: Event
 
 export async function updateEventWithAssignments(assignedBy: string, eventId: string, data: EventWithAssignmentsData) {
   return db.transaction(async (tx) => {
+    const current = await tx.query.event.findFirst({ where: eq(event.id, eventId), columns: { date: true } });
+    if (!current) {
+      throw new AppError('Event nicht gefunden');
+    }
+
+    await assertYearOpenForDinner(data.date, tx, current);
     await assertConfirmedPicker(data.pickedByUserId, tx);
     const updated = await updateEvent(eventId, data, tx);
     if (!updated) {

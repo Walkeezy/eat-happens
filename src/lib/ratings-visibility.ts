@@ -1,4 +1,4 @@
-import { calendarYear, isValidCalendarDate, todayCalendarDate } from './calendar-date';
+import { calendarYear, isClosedCalendarYear, isValidCalendarDate, todayCalendarDate } from './calendar-date';
 import type { RatingScores } from './scores';
 
 function calendarDateFromEventDate(eventDate: string): string | null {
@@ -14,13 +14,27 @@ function calendarDateFromEventDate(eventDate: string): string | null {
   return null;
 }
 
-export function shouldHideRatings(eventDate: string): boolean {
+/** The years whose ratings an admin made public before they ended (see the `year_release` table). */
+export type ReleasedYears = ReadonlySet<number>;
+
+/**
+ * Whether a year's group scores and rankings are public: always once the year is over, before that only after an
+ * admin released it.
+ */
+export function isYearPublic(year: number, releasedYears: ReleasedYears, today = todayCalendarDate()): boolean {
+  return isClosedCalendarYear(year, today) || releasedYears.has(year);
+}
+
+/** The current year's scores stay hidden until January, unless an admin released the year early. */
+export function shouldHideRatings(eventDate: string, releasedYears: ReleasedYears): boolean {
   const calendarDate = calendarDateFromEventDate(eventDate);
   if (!calendarDate) {
     return false;
   }
 
-  return calendarYear(calendarDate) === calendarYear(todayCalendarDate());
+  const year = calendarYear(calendarDate);
+
+  return year === calendarYear(todayCalendarDate()) && !releasedYears.has(year);
 }
 
 type IdentifiedRating = RatingScores & { userId: string };
@@ -36,9 +50,10 @@ type EventRatingsVisibility<TRating extends IdentifiedRating> = {
 
 export function applyRatingsVisibility<TRating extends IdentifiedRating, TEvent extends EventRatingsVisibility<TRating>>(
   event: TEvent,
+  releasedYears: ReleasedYears,
   currentUserId?: string,
 ): TEvent {
-  if (!shouldHideRatings(event.date)) {
+  if (!shouldHideRatings(event.date, releasedYears)) {
     return event;
   }
 

@@ -115,7 +115,7 @@ export type TopRestaurant = {
  * so the statistics pages can hide it instead of rendering an empty table or a row of dashes.
  */
 export type YearStatistics = {
-  isClosed: boolean;
+  isPublic: boolean;
   costs?: EventCostRow[];
   yearTotals?: YearTotals;
   attendance?: AttendanceStat[];
@@ -298,12 +298,12 @@ function eligibleEventsFor(person: StatisticsPerson, events: StatisticsEvent[]):
 }
 
 export function buildYearStatistics(input: {
-  isClosed: boolean;
+  isPublic: boolean;
   events: StatisticsEvent[];
   people: StatisticsPerson[];
   currentUserId: string;
 }): YearStatistics {
-  const { isClosed, events, people, currentUserId } = input;
+  const { isPublic, events, people, currentUserId } = input;
   const names = new Map(people.map((person) => [person.id, person.name]));
   for (const event of events) {
     if (event.pickedByUserId && event.pickerName && !names.has(event.pickedByUserId)) {
@@ -370,7 +370,7 @@ export function buildYearStatistics(input: {
 
   const yearTotals = buildYearTotals(costs);
   const base: YearStatistics = {
-    isClosed,
+    isPublic,
     // The cost table is nothing but dashes until at least one dinner has a recorded cost.
     costs: yearTotals ? costs : undefined,
     yearTotals,
@@ -379,7 +379,7 @@ export function buildYearStatistics(input: {
     personalTop5: nonEmpty(personalTop5),
   };
 
-  if (!isClosed) {
+  if (!isPublic) {
     return base;
   }
 
@@ -485,5 +485,5 @@ export function buildYearStatistics(input: {
 
 /** Whether the year has anything at all to show, so the pages can fall back to an empty state. */
 export function hasYearStatisticsData(stats: YearStatistics): boolean {
-  return Object.entries(stats).some(([section, value]) => section !== 'isClosed' && value !== undefined);
+  return Object.entries(stats).some(([section, value]) => section !== 'isPublic' && value !== undefined);
 }

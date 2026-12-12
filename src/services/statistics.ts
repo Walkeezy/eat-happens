@@ -6,15 +6,15 @@ import {
   calendarDateOf,
   calendarYear,
   calendarYearRange,
-  isClosedCalendarYear,
   previousCalendarYearRange,
   todayCalendarDate,
 } from '@/lib/calendar-date';
-import { applyRatingsVisibility } from '@/lib/ratings-visibility';
+import { applyRatingsVisibility, isYearPublic } from '@/lib/ratings-visibility';
 import { buildYearStatistics, type YearStatistics } from '@/lib/statistics';
 import { displayName } from '@/lib/user';
 import { getAllConfirmedUsers } from '@/services/assignments';
 import { userSummaryColumns } from '@/services/users';
+import { getReleasedYears } from '@/services/year-releases';
 
 export async function getEventYears(): Promise<number[]> {
   const today = todayCalendarDate();
@@ -32,11 +32,10 @@ export async function getYearStatistics(
   currentUserIdInput: string | Promise<string>,
 ): Promise<YearStatistics> {
   const today = todayCalendarDate();
-  const isClosed = isClosedCalendarYear(year, today);
   const { start, end } = calendarYearRange(year);
   const until = end < today ? end : today;
 
-  const [events, confirmedUsers, currentUserId] = await Promise.all([
+  const [events, confirmedUsers, releasedYears, currentUserId] = await Promise.all([
     db.query.event.findMany({
       where: and(gte(event.date, start), lte(event.date, until)),
       with: {
@@ -50,11 +49,12 @@ export async function getYearStatistics(
       },
     }),
     getAllConfirmedUsers(),
+    getReleasedYears(),
     currentUserIdInput,
   ]);
 
   return buildYearStatistics({
-    isClosed,
+    isPublic: isYearPublic(year, releasedYears, today),
     currentUserId,
     events: events.map((item) =>
       applyRatingsVisibility(
@@ -75,6 +75,7 @@ export async function getYearStatistics(
             pricePerformanceScore: rating.pricePerformanceScore,
           })),
         },
+        releasedYears,
         currentUserId,
       ),
     ),

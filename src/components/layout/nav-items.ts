@@ -1,4 +1,13 @@
-import { CalendarDays, ChartNoAxesCombined, House, type LucideIcon, ShieldUser, Users, UtensilsCrossed } from 'lucide-react';
+import {
+  CalendarDays,
+  ChartNoAxesCombined,
+  House,
+  LockOpen,
+  type LucideIcon,
+  ShieldUser,
+  Users,
+  UtensilsCrossed,
+} from 'lucide-react';
 import type { Route } from 'next';
 
 type NavItem = {
@@ -38,9 +47,18 @@ const users: NavItem = {
   isActive: (pathname) => pathname.startsWith('/users'),
 };
 
+// The admin tab that releases the current year's statistics. Named "Freigabe" in the header, where the public
+// statistics page already goes by "Statistiken"; under /release so the statistics tab does not light up as well.
+const release: NavItem = {
+  href: '/release',
+  label: 'Freigabe',
+  icon: LockOpen,
+  isActive: (pathname) => pathname.startsWith('/release'),
+};
+
 /** Header links: admin pages get their own entries since there is room for them. */
 export function headerNavItems(isAdmin: boolean): NavItem[] {
-  return isAdmin ? [home, restaurants, statistics, events, users] : [home, restaurants, statistics];
+  return isAdmin ? [home, restaurants, statistics, events, users, release] : [home, restaurants, statistics];
 }
 
 /** Bottom tab bar: the admin pages share a single tab to keep it at four entries. */
@@ -49,7 +67,7 @@ export function bottomNavItems(isAdmin: boolean): NavItem[] {
     href: '/events',
     label: 'Admin',
     icon: ShieldUser,
-    isActive: (pathname) => events.isActive(pathname) || users.isActive(pathname),
+    isActive: (pathname) => events.isActive(pathname) || users.isActive(pathname) || release.isActive(pathname),
   };
 
   return isAdmin ? [home, restaurants, statistics, admin] : [home, restaurants, statistics];

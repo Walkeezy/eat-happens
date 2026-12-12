@@ -15,11 +15,12 @@ import { verifySession } from '@/lib/verify-session';
 import { getAllConfirmedUsers } from '@/services/assignments';
 import { getEvents } from '@/services/events';
 import { vapidPublicKey } from '@/services/push';
+import { getReleasedYears } from '@/services/year-releases';
 
 export default async function HomePage() {
   // The queries start right away; only the ratings-visibility step waits for the verified session.
   const sessionPromise = verifySession();
-  const [{ session }, events, confirmedUsers] = await Promise.all([
+  const [{ session }, events, confirmedUsers, releasedYears] = await Promise.all([
     sessionPromise,
     getEvents({
       upToDate: todayCalendarDate(),
@@ -27,6 +28,7 @@ export default async function HomePage() {
       currentUserId: sessionPromise.then(({ user }) => user.id),
     }),
     getAllConfirmedUsers(),
+    getReleasedYears(),
   ]);
   const nextPicker = determineNextPicker(confirmedUsers, events);
   const pushKey = vapidPublicKey();
@@ -60,7 +62,7 @@ export default async function HomePage() {
           key={event.id}
           event={event}
           currentUserId={session.user.id}
-          hideRatings={shouldHideRatings(event.date)}
+          hideRatings={shouldHideRatings(event.date, releasedYears)}
         />
       ))}
     </div>

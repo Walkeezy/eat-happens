@@ -68,7 +68,7 @@ describe('buildYearStatistics', () => {
 
   it('omits group score aggregates for an open year', () => {
     const stats = buildYearStatistics({
-      isClosed: false,
+      isPublic: false,
       events,
       people,
       currentUserId: 'anna',
@@ -92,7 +92,7 @@ describe('buildYearStatistics', () => {
 
   it('builds closed-year rankings, cost vs price, people, and picker bias', () => {
     const stats = buildYearStatistics({
-      isClosed: true,
+      isPublic: true,
       events,
       people,
       currentUserId: 'anna',
@@ -110,21 +110,21 @@ describe('buildYearStatistics', () => {
   });
 
   it('reports how many ratings back each ranked average', () => {
-    const stats = buildYearStatistics({ isClosed: true, events, people, currentUserId: 'anna' });
+    const stats = buildYearStatistics({ isPublic: true, events, people, currentUserId: 'anna' });
 
     expect(stats.overallRanking?.map((row) => row.ratingCount)).toEqual([2, 2]);
   });
 
   it('omits every section when there are no events at all', () => {
-    const stats = buildYearStatistics({ isClosed: true, events: [], people: [], currentUserId: 'anna' });
+    const stats = buildYearStatistics({ isPublic: true, events: [], people: [], currentUserId: 'anna' });
 
-    expect(stats).toEqual({ isClosed: true });
+    expect(stats).toEqual({ isPublic: true });
     expect(hasYearStatisticsData(stats)).toBe(false);
   });
 
   it('keeps the sections that have data while the empty ones stay hidden', () => {
     const stats = buildYearStatistics({
-      isClosed: true,
+      isPublic: true,
       events: [dinner({ id: 'legacy', restaurant: 'Beiz', totalCost: null, ratings: [legacyRating('anna', 4)] })],
       people,
       currentUserId: 'anna',
@@ -144,7 +144,7 @@ describe('buildYearStatistics', () => {
 
   it('hides a single category that nobody rated', () => {
     const stats = buildYearStatistics({
-      isClosed: true,
+      isPublic: true,
       events: [
         dinner({
           id: 'no-ambience',
@@ -166,7 +166,7 @@ describe('buildYearStatistics', () => {
       dinner({ id: 'z', restaurant: 'Zorro', ratings: [categoryRating('anna', 4, 4, 4)] }),
       dinner({ id: 'a', restaurant: 'Alpha', ratings: [categoryRating('anna', 4, 4, 4)] }),
     ];
-    const stats = buildYearStatistics({ isClosed: false, events: tied, people, currentUserId: 'anna' });
+    const stats = buildYearStatistics({ isPublic: false, events: tied, people, currentUserId: 'anna' });
 
     expect(stats.personalTop5?.map((row) => row.restaurant)).toEqual(['Alpha', 'Zorro']);
   });
@@ -180,14 +180,14 @@ describe('buildYearStatistics', () => {
         ratings: [categoryRating('anna', 3, 3, 3), { ...categoryRating('ghost', 5, 5, 5), raterName: 'Ghost' }],
       }),
     ];
-    const stats = buildYearStatistics({ isClosed: true, events: withGhost, people, currentUserId: 'anna' });
+    const stats = buildYearStatistics({ isPublic: true, events: withGhost, people, currentUserId: 'anna' });
 
     expect(stats.raters?.map((row) => row.name)).toEqual(['Ghost', 'Anna']);
     expect(stats.raters?.find((row) => row.userId === 'ghost')).toMatchObject({ ratingCount: 1, attended: 1 });
   });
 
   it('reports how many of their own dinners a rater has rated', () => {
-    const stats = buildYearStatistics({ isClosed: true, events, people, currentUserId: 'anna' });
+    const stats = buildYearStatistics({ isPublic: true, events, people, currentUserId: 'anna' });
 
     expect(stats.raters?.find((row) => row.userId === 'anna')).toMatchObject({ ratingCount: 2, attended: 2 });
   });
@@ -207,7 +207,7 @@ describe('buildYearStatistics', () => {
         ratings: [categoryRating('anna', 2, 2, 2)],
       }),
     ];
-    const stats = buildYearStatistics({ isClosed: true, events: withOutsider, people, currentUserId: 'anna' });
+    const stats = buildYearStatistics({ isPublic: true, events: withOutsider, people, currentUserId: 'anna' });
 
     expect(stats.raters?.find((row) => row.userId === 'anna')).toMatchObject({
       averageGiven: 3,
@@ -226,7 +226,7 @@ describe('buildYearStatistics', () => {
         ratings: [categoryRating('anna', 1, 1, 1), categoryRating('ben', 1 + index * 0.5, 1, 1)],
       }),
     );
-    const stats = buildYearStatistics({ isClosed: true, events: spread, people, currentUserId: 'anna' });
+    const stats = buildYearStatistics({ isPublic: true, events: spread, people, currentUserId: 'anna' });
 
     expect(stats.disagreement).toHaveLength(5);
     expect(stats.disagreement?.[0]?.restaurant).toBe('Lokal 7');
@@ -242,7 +242,7 @@ describe('cost handling', () => {
       dinner({ id: 'junk', restaurant: 'Kaputt', totalCost: 'abc' }),
       dinner({ id: 'fine', restaurant: 'Gut', totalCost: '60' }),
     ];
-    const stats = buildYearStatistics({ isClosed: false, events, people, currentUserId: 'anna' });
+    const stats = buildYearStatistics({ isPublic: false, events, people, currentUserId: 'anna' });
     const byId = new Map((stats.costs ?? []).map((row) => [row.id, row]));
 
     expect(byId.get('nobody')?.costPerPerson).toBeNull();
@@ -259,7 +259,7 @@ describe('cost handling', () => {
       dinner({ id: 'mid', restaurant: 'Mittel', totalCost: '40', ratings: [categoryRating('anna', 3, 3, 3)] }),
       dinner({ id: 'pricey', restaurant: 'Teuer', totalCost: '60', ratings: [categoryRating('anna', 3, 3, 5)] }),
     ];
-    const stats = buildYearStatistics({ isClosed: true, events, people, currentUserId: 'anna' });
+    const stats = buildYearStatistics({ isPublic: true, events, people, currentUserId: 'anna' });
 
     expect(stats.costVsPricePerformance?.rows).toHaveLength(3);
     expect(stats.costVsPricePerformance?.expensiveAndGood?.restaurant).toBe('Teuer');
@@ -271,7 +271,7 @@ describe('cost handling', () => {
       dinner({ id: 'a', restaurant: 'Eins', totalCost: '40', ratings: [categoryRating('anna', 5, 5, 5)] }),
       dinner({ id: 'b', restaurant: 'Zwei', totalCost: '40', ratings: [categoryRating('anna', 1, 1, 1)] }),
     ];
-    const stats = buildYearStatistics({ isClosed: true, events, people, currentUserId: 'anna' });
+    const stats = buildYearStatistics({ isPublic: true, events, people, currentUserId: 'anna' });
 
     expect(stats.costVsPricePerformance?.rows).toHaveLength(2);
     expect(stats.costVsPricePerformance?.expensiveAndGood).toBeNull();
@@ -291,7 +291,7 @@ describe('attendance eligibility', () => {
       }),
     );
     const stats = buildYearStatistics({
-      isClosed: true,
+      isPublic: true,
       events,
       people: [person('anna', '2025-11-01'), person('ben', '2025-11-01')],
       currentUserId: 'anna',
@@ -308,7 +308,7 @@ describe('attendance eligibility', () => {
       dinner({ id: 'missed', restaurant: 'Verpasst', date: '2025-05-01', assignedUserIds: ['anna'] }),
     ];
     const stats = buildYearStatistics({
-      isClosed: true,
+      isPublic: true,
       events,
       people: [person('anna', '2025-11-01'), person('ben', '2025-11-01')],
       currentUserId: 'anna',
@@ -323,7 +323,7 @@ describe('attendance eligibility', () => {
       dinner({ id: 'after', restaurant: 'Spaet', date: '2025-08-01', assignedUserIds: ['anna', 'ben'] }),
     ];
     const stats = buildYearStatistics({
-      isClosed: true,
+      isPublic: true,
       events,
       people: [person('anna'), person('ben', '2025-07-01'), person('chris', '2026-01-01')],
       currentUserId: 'anna',
@@ -347,12 +347,12 @@ describe('ratings visibility feeds the open year', () => {
         pickerName: 'Ben',
         ratings: [categoryRating('anna', 4, 4, 4), categoryRating('ben', 1, 1, 1)],
       }),
-    ].map((event) => applyRatingsVisibility(event, 'anna'));
+    ].map((event) => applyRatingsVisibility(event, new Set<number>(), 'anna'));
 
     expect(openEvents[0].ratings.find((rating) => rating.userId === 'ben')?.foodScore).toBeNull();
 
     const stats = buildYearStatistics({
-      isClosed: false,
+      isPublic: false,
       events: openEvents,
       people: [person('anna'), person('ben')],
       currentUserId: 'anna',
