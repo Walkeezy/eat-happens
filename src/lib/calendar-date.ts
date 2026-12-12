@@ -22,6 +22,13 @@ const displayFormat = new Intl.DateTimeFormat('de-CH', {
   year: 'numeric',
 });
 
+const weekdayFormat = new Intl.DateTimeFormat('de-CH', {
+  timeZone: 'UTC',
+  weekday: 'long',
+  day: 'numeric',
+  month: 'long',
+});
+
 /** The calendar date of a moment in time, as seen from the app's time zone. */
 export function calendarDateOf(date: Date): string {
   const parts = Object.fromEntries(calendarDateParts.formatToParts(date).map((part) => [part.type, part.value]));
@@ -59,6 +66,16 @@ export function calendarYear(value: string): number {
 /** `1. Januar 2026` - formatted in UTC so the calendar day never shifts with a time zone. */
 export function displayCalendarDate(value: string): string {
   return displayFormat.format(new Date(`${value}T00:00:00Z`));
+}
+
+/** `Dienstag, 15. Dezember` - for dates close enough that the year goes without saying. */
+export function displayWeekdayDate(value: string): string {
+  return weekdayFormat.format(new Date(`${value}T00:00:00Z`));
+}
+
+/** Whole days from `from` to `to`; negative when `to` lies before. Counted in UTC, so a DST switch never adds one. */
+export function calendarDaysBetween(from: string, to: string): number {
+  return Math.round((Date.parse(`${to}T00:00:00Z`) - Date.parse(`${from}T00:00:00Z`)) / 86_400_000);
 }
 
 export function calendarYearRange(year: number): { year: number; start: string; end: string } {
