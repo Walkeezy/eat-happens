@@ -1,6 +1,6 @@
 import { Star } from 'lucide-react';
 import { BannerIcon } from '@/components/banner';
-import { RatingDialog } from '@/components/rating-dialog';
+import { RateButton } from '@/components/rating-sheet';
 import { RestaurantLink } from '@/components/restaurant-link';
 import { Button } from '@/components/shadcn/button';
 import { displayCalendarDate } from '@/lib/calendar-date';
@@ -54,23 +54,24 @@ export function OpenDinners({ events, currentUserId }: Props) {
                 </RestaurantLink>
                 <p className="mt-0.5 text-sm text-muted-foreground">{details}</p>
               </div>
-              <RatingDialog
-                eventId={event.id}
-                restaurant={event.restaurant}
-                date={event.date}
-                pickedBy={pickedByLabel(event.pickedByUser, currentUserId)}
-                trigger={
-                  isNewest ? (
-                    <Button aria-describedby={detailsId} className="w-full sm:w-auto">
-                      Jetzt bewerten
-                    </Button>
-                  ) : (
-                    <Button aria-describedby={detailsId} variant="outline" className="shrink-0">
-                      Bewerten
-                    </Button>
-                  )
-                }
-              />
+              <RateButton
+                dinner={{
+                  eventId: event.id,
+                  restaurant: event.restaurant,
+                  date: event.date,
+                  pickedBy: pickedByLabel(event.pickedByUser, currentUserId),
+                }}
+              >
+                {isNewest ? (
+                  <Button aria-describedby={detailsId} className="w-full sm:w-auto">
+                    Jetzt bewerten
+                  </Button>
+                ) : (
+                  <Button aria-describedby={detailsId} variant="outline" className="shrink-0">
+                    Bewerten
+                  </Button>
+                )}
+              </RateButton>
             </li>
           );
         })}

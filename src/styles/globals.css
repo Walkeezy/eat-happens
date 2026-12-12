@@ -6,6 +6,27 @@
 @theme {
   --font-sans: var(--noto-sans-font), sans-serif;
 
+  /* The gavel on the rating sheet's closing view: raised, one strike that speeds up into the hit, a small rebound. */
+  --animate-gavel-strike: gavel-strike 620ms linear both;
+
+  @keyframes gavel-strike {
+    0% {
+      transform: rotate(-38deg) translateY(-2px);
+      animation-timing-function: cubic-bezier(0.5, 0, 0.9, 0.4);
+    }
+    45% {
+      transform: rotate(9deg);
+      animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    72% {
+      transform: rotate(-3deg);
+      animation-timing-function: ease-in-out;
+    }
+    100% {
+      transform: rotate(0);
+    }
+  }
+
   /* Shadcn */
   --color-background: var(--background);
   --color-foreground: var(--foreground);

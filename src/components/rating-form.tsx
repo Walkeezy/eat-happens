@@ -1,26 +1,23 @@
 'use client';
 
 import { zodResolver } from '@hookform/resolvers/zod';
+import { Gavel } from 'lucide-react';
 import { useEffect, useRef } from 'react';
 import { useForm } from 'react-hook-form';
-import { toast } from 'sonner';
 import { saveRatingAction } from '@/actions/ratings';
 import { Button } from '@/components/shadcn/button';
 import { Form, FormField, FormItem, FormLabel } from '@/components/shadcn/form';
 import { StarVoting } from '@/components/star-voting';
 import { ratingCategories, scoreLabels } from '@/lib/constants';
+import { type DinnerToRate, joinNames, progressLine, type RatingOutcome } from '@/lib/rating-outcome';
+import { shouldHideRatings } from '@/lib/ratings-visibility';
 import { type RatingFormData, ratingSchema } from '@/lib/schemas';
 
 type Props = {
   eventId: string;
-  restaurant: string;
-  onSaved: () => void;
+  /** Called with where the group stands and the stars just given, once the rating is saved. */
+  onSaved: (outcome: RatingOutcome, scores: RatingFormData) => void;
 };
-
-/** "Essen", "Essen und Preis-Leistung", "Essen, Ambiente/Service und Preis-Leistung". */
-function joinLabels(labels: string[]): string {
-  return labels.length < 2 ? labels.join('') : `${labels.slice(0, -1).join(', ')} und ${labels.at(-1)}`;
-}
 
 const emptyScores: RatingFormData = { foodScore: 0, ambienceScore: 0, pricePerformanceScore: 0 };
 
@@ -59,11 +56,11 @@ function writeDraft(eventId: string, scores: Partial<RatingFormData> | null) {
   }
 }
 
-/** Loaded on demand by RatingDialog, so react-hook-form and zod stay out of the first page load. */
-export function RatingForm({ eventId, restaurant, onSaved }: Props) {
+/** Loaded on demand by the rating sheet, so react-hook-form and zod stay out of the first page load. */
+export function RatingForm({ eventId, onSaved }: Props) {
   const form = useForm<RatingFormData>({
     resolver: zodResolver(ratingSchema),
-    // Client-only component (RatingDialog loads it with ssr: false), so sessionStorage is available here.
+    // Client-only component (the rating sheet loads it with ssr: false), so sessionStorage is available here.
     defaultValues: readDraft(eventId),
   });
   const formRef = useRef<HTMLFormElement>(null);
@@ -97,8 +94,7 @@ export function RatingForm({ eventId, restaurant, onSaved }: Props) {
     }
 
     writeDraft(eventId, null);
-    toast.success(`Merci! Deine Bewertung für ${restaurant} ist drin.`);
-    onSaved();
+    onSaved(result.outcome, data);
   };
 
   // One message for every category still without stars, instead of the same line under each of them.
@@ -137,7 +133,7 @@ export function RatingForm({ eventId, restaurant, onSaved }: Props) {
 
         {missing.length > 0 ? (
           <p role="alert" className="text-sm text-destructive">
-            Fehlt noch: {joinLabels(missing)}.
+            Fehlt noch: {joinNames(missing)}.
           </p>
         ) : null}
 
@@ -157,5 +153,71 @@ export function RatingForm({ eventId, restaurant, onSaved }: Props) {
         </div>
       </form>
     </Form>
+  );
+}
+
+type DoneProps = {
+  date: string;
+  outcome: RatingOutcome;
+  scores: RatingFormData;
+  onNext: (next: DinnerToRate) => void;
+  onClose: () => void;
+};
+
+/**
+ * The sheet's closing view after a rating: the verdict is in (one gavel strike), the person's own stars, how far
+ * the group is, and straight on to the next dinner that still waits, if there is one.
+ */
+export function RatingDone({ date, outcome, scores, onNext, onClose }: DoneProps) {
+  const actionRef = useRef<HTMLButtonElement>(null);
+  const { next } = outcome;
+
+  // The form that had focus is gone; put it on the next step, so keyboard and screen-reader users land there.
+  useEffect(() => {
+    const frame = requestAnimationFrame(() => actionRef.current?.focus());
+    return () => cancelAnimationFrame(frame);
+  }, []);
+
+  return (
+    <div className="space-y-6">
+      <div role="status" className="flex items-start gap-4">
+        <div className="flex size-14 shrink-0 items-center justify-center rounded-full bg-star/15 text-star">
+          <Gavel aria-hidden className="size-7 origin-bottom-left animate-gavel-strike" />
+        </div>
+        <div className="min-w-0 space-y-1">
+          <p className="font-semibold">Merci, deine Stimme zählt.</p>
+          <p className="text-sm text-muted-foreground">{progressLine(outcome, shouldHideRatings(date))}</p>
+        </div>
+      </div>
+
+      <dl className="grid grid-cols-3 gap-2 rounded-lg bg-muted p-3 text-center">
+        {ratingCategories.map(({ key, shortLabel }) => (
+          <div key={key}>
+            <dt className="text-xs text-muted-foreground">{shortLabel}</dt>
+            <dd className="font-semibold tabular-nums">
+              {scores[key]} <span className="sr-only">von 5,</span>
+              <span className="block text-xs font-normal text-muted-foreground">{scoreLabels[scores[key]]}</span>
+            </dd>
+          </div>
+        ))}
+      </dl>
+
+      {next ? (
+        <div className="flex flex-col gap-2 sm:flex-row-reverse">
+          <Button ref={actionRef} className="w-full sm:w-auto" onClick={() => onNext(next)}>
+            Weiter: {next.restaurant}
+          </Button>
+          <Button variant="ghost" className="w-full sm:w-auto" onClick={onClose}>
+            Später
+          </Button>
+        </div>
+      ) : (
+        <div className="flex justify-center">
+          <Button ref={actionRef} className="w-full sm:w-auto" onClick={onClose}>
+            Fertig
+          </Button>
+        </div>
+      )}
+    </div>
   );
 }

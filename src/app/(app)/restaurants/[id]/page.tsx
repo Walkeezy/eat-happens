@@ -5,8 +5,8 @@ import { AvatarStack } from '@/components/avatar-stack';
 import { PageHeader } from '@/components/layout/page-header';
 import { Section } from '@/components/layout/section';
 import { ListGroup } from '@/components/list-group';
-import { RatingDialog } from '@/components/rating-dialog';
 import { RatingRow } from '@/components/rating-row';
+import { RateButton } from '@/components/rating-sheet';
 import { Badge } from '@/components/shadcn/badge';
 import { Button } from '@/components/shadcn/button';
 import { calendarYear, displayCalendarDate } from '@/lib/calendar-date';
@@ -54,18 +54,12 @@ export default async function RestaurantDetailPage({ params }: Props) {
 
       <div className="space-y-6">
         {canRate ? (
-          <RatingDialog
-            eventId={event.id}
-            restaurant={event.restaurant}
-            date={event.date}
-            pickedBy={pickedBy}
-            trigger={
-              <Button size="lg" className="w-full sm:w-auto">
-                <Star />
-                Jetzt bewerten
-              </Button>
-            }
-          />
+          <RateButton dinner={{ eventId: event.id, restaurant: event.restaurant, date: event.date, pickedBy }}>
+            <Button size="lg" className="w-full sm:w-auto">
+              <Star />
+              Jetzt bewerten
+            </Button>
+          </RateButton>
         ) : null}
 
         {detail.ratingsHidden ? (

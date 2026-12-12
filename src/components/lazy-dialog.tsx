@@ -4,9 +4,10 @@ import { Slot } from '@radix-ui/react-slot';
 import dynamic from 'next/dynamic';
 import { type ReactNode, useEffect, useState } from 'react';
 
-const loadDialogShell = () => import('@/components/dialog-shell').then((module) => module.DialogShell);
+export const loadDialogShell = () => import('@/components/dialog-shell').then((module) => module.DialogShell);
 
-const DialogShell = dynamic(loadDialogShell, { ssr: false, loading: () => null });
+/** The Radix sheet, in its own chunk; shared by LazyDialog and the rating sheet. */
+export const DialogShell = dynamic(loadDialogShell, { ssr: false, loading: () => null });
 
 type Props = {
   title: string;
