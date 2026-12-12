@@ -48,7 +48,7 @@ export const EventCard: FC<Props> = ({ event, currentUserId, hideRatings }) => {
         <div className="flex shrink-0 items-center gap-1">
           {!hasUnratedAssignment && showAverageRating ? (
             <div className="flex items-center gap-1 rounded-full bg-star/15 px-2 py-0.5 text-sm font-bold">
-              <Star className="size-3.5 fill-star text-star" />
+              <Star className="size-3.5 fill-star text-star-strong" />
               {averageRating.toFixed(1)}
             </div>
           ) : null}

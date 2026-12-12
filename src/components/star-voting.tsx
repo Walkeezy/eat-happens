@@ -63,7 +63,7 @@ export const StarVoting: FC<Props> = ({ label, score, onScoreChange, invalid, au
             aria-hidden
             className={cn(
               'size-8 transition-all active:scale-125',
-              star <= (hoveredStar || score) ? 'fill-star text-star' : 'text-muted-foreground/40',
+              star <= (hoveredStar || score) ? 'fill-star text-star-strong' : 'text-star-empty',
             )}
           />
         </label>

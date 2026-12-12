@@ -42,7 +42,7 @@ function RestaurantRowItem({ row }: { row: RestaurantRow }) {
             <span className="text-muted-foreground">–</span>
           ) : (
             <span className="flex items-center gap-1 font-bold">
-              <Star className="size-3.5 fill-star text-star" />
+              <Star className="size-3.5 fill-star text-star-strong" />
               {row.overall.toFixed(1)}
             </span>
           )}

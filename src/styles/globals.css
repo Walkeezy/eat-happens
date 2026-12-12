@@ -48,6 +48,8 @@
   --color-input: var(--input);
   --color-ring: var(--ring);
   --color-star: var(--star);
+  --color-star-strong: var(--star-strong);
+  --color-star-empty: var(--star-empty);
   --color-success: var(--success);
   --color-warning: var(--warning);
   --color-warning-foreground: var(--warning-foreground);
@@ -92,7 +94,7 @@
   --secondary: oklch(0.97 0 0);
   --secondary-foreground: oklch(0.2092 0.1237 283.2314);
   --muted: oklch(0.9753 0.0136 299.8037);
-  --muted-foreground: oklch(0.6108 0.043 299.8154);
+  --muted-foreground: oklch(0.52 0.045 300);
   --accent: oklch(0.9753 0.0136 299.8037);
   --accent-foreground: oklch(0.2092 0.1237 283.2314);
   --destructive: oklch(0.577 0.245 27.325);
@@ -100,10 +102,14 @@
   --border: oklch(0.9506 0.0274 299.5528);
   --input: oklch(0.9753 0.0136 299.8037);
   --ring: oklch(0.6922 0.1818 295.0141);
+  /* Stars are the ranking's currency: a bright gold fill, a deep gold for its outline and gold text or icons on light
+     surfaces (the fill alone is 1.8:1 on white), and an unset star that still reads as a control. */
   --star: oklch(0.82 0.17 85);
-  --success: oklch(0.6 0.16 150);
+  --star-strong: oklch(0.58 0.14 65);
+  --star-empty: oklch(0.62 0.045 300);
+  --success: oklch(0.52 0.14 150);
   --warning: oklch(0.95 0.06 90);
-  --warning-foreground: oklch(0.55 0.13 70);
+  --warning-foreground: oklch(0.5 0.12 70);
   --chart-1: oklch(0.81 0.1 252);
   --chart-2: oklch(0.62 0.19 260);
   --chart-3: oklch(0.55 0.22 263);
@@ -145,8 +151,10 @@
     --card-foreground: oklch(0.96 0.01 295);
     --popover: oklch(0.23 0.03 290);
     --popover-foreground: oklch(0.96 0.01 295);
+    /* Violet is both text and fill on dark surfaces. No single lightness gives white text on it and it on the
+       background 4.5:1 each, so the fill carries dark text instead (5.2:1). */
     --primary: oklch(0.63 0.22 290);
-    --primary-foreground: oklch(0.985 0 0);
+    --primary-foreground: oklch(0.14 0.03 290);
     --secondary: oklch(0.27 0.03 290);
     --secondary-foreground: oklch(0.96 0.01 295);
     --muted: oklch(0.25 0.03 290);
@@ -158,6 +166,8 @@
     --input: oklch(0.32 0.035 290);
     --ring: oklch(0.63 0.22 290);
     --star: oklch(0.84 0.16 85);
+    --star-strong: oklch(0.84 0.16 85);
+    --star-empty: oklch(0.55 0.04 295);
     --success: oklch(0.75 0.16 150);
     --warning: oklch(0.32 0.06 80);
     --warning-foreground: oklch(0.85 0.13 85);

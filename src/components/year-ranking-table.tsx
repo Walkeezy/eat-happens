@@ -33,7 +33,7 @@ const columns: Column<RankedRestaurant>[] = [
     header: 'Ø',
     cell: (row) => (
       <div className="flex items-center gap-1">
-        <Star className="size-3.5 fill-star text-star" />
+        <Star className="size-3.5 fill-star text-star-strong" />
         <span className="font-bold">{row.average.toFixed(1)}</span>
       </div>
     ),

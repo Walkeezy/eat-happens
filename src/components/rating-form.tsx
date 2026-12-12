@@ -181,7 +181,7 @@ export function RatingDone({ date, outcome, scores, onNext, onClose }: DoneProps
   return (
     <div className="space-y-6">
       <div role="status" className="flex items-start gap-4">
-        <div className="flex size-14 shrink-0 items-center justify-center rounded-full bg-star/15 text-star">
+        <div className="flex size-14 shrink-0 items-center justify-center rounded-full bg-star/15 text-star-strong">
           <Gavel aria-hidden className="size-7 origin-bottom-left animate-gavel-strike" />
         </div>
         <div className="min-w-0 space-y-1">

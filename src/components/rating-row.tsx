@@ -52,7 +52,7 @@ export function RatingRow({ user, rating, isCurrentUser, hideRatings, className 
       </div>
       {showScore ? (
         <div className="flex shrink-0 items-center gap-1 text-sm font-semibold">
-          <Star className="size-3.5 fill-star text-star" />
+          <Star className="size-3.5 fill-star text-star-strong" />
           {overall.toFixed(1)}
         </div>
       ) : null}

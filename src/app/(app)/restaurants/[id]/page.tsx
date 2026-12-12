@@ -135,7 +135,7 @@ function ScoreCard({ detail, overall }: { detail: RestaurantDetail; overall: num
       <div className="flex items-center justify-between gap-4">
         <div>
           <p className="flex items-center gap-1.5 text-3xl leading-none font-bold">
-            <Star className="size-6 fill-star text-star" />
+            <Star className="size-6 fill-star text-star-strong" />
             {overall.toFixed(1)}
           </p>
           <p className="mt-1.5 text-xs text-muted-foreground">Gesamt</p>
