@@ -2,10 +2,8 @@ import { CalendarIcon, ChevronDown, ChevronRight, Star, UserRound, Wallet } from
 import NextLink from 'next/link';
 import type { FC, ReactNode } from 'react';
 import { AvatarStack } from '@/components/avatar-stack';
-import { RatingDialog } from '@/components/rating-dialog';
 import { RatingRow } from '@/components/rating-row';
 import { restaurantHref } from '@/components/restaurant-link';
-import { Button } from '@/components/shadcn/button';
 import { Card } from '@/components/shadcn/card';
 import { displayCalendarDate } from '@/lib/calendar-date';
 import { formatCurrency } from '@/lib/format';
@@ -69,40 +67,29 @@ export const EventCard: FC<Props> = ({ event, currentUserId, hideRatings }) => {
         {event.pickedByUser && <Meta icon={<UserRound />}>{pickedByLabel(event.pickedByUser, currentUserId)}</Meta>}
       </div>
 
-      {hasUnratedAssignment ? (
-        <div className="relative z-10 mt-auto pt-4">
-          <RatingDialog
-            eventId={event.id}
-            restaurant={event.restaurant}
-            date={event.date}
-            pickedBy={pickedByLabel(event.pickedByUser, currentUserId)}
-            trigger={<Button className="w-full">Jetzt bewerten</Button>}
-          />
-        </div>
-      ) : (
-        hasAssignedUsers && (
-          <details className="group/ratings relative z-10 mt-auto pt-3">
-            <summary className="-mx-2 flex cursor-pointer list-none items-center gap-2 rounded-lg px-2 py-1.5 hover:bg-muted [&::-webkit-details-marker]:hidden">
-              <AvatarStack users={assignedUsers} />
-              <span className="text-xs text-muted-foreground">
-                {ratedCount} / {assignedUsers.length} bewertet
-              </span>
-              <ChevronDown className="ml-auto size-4 text-muted-foreground transition-transform group-open/ratings:rotate-180" />
-            </summary>
-            <ul className="mt-2 divide-y rounded-lg bg-muted/70">
-              {assignedUsers.map((user) => (
-                <RatingRow
-                  key={user.id}
-                  user={user}
-                  rating={event.ratings?.find((rating) => rating.userId === user.id)}
-                  isCurrentUser={user.id === currentUserId}
-                  hideRatings={hideRatings}
-                  className="min-h-11 px-2 py-1.5"
-                />
-              ))}
-            </ul>
-          </details>
-        )
+      {/* Dinners the user still owes stars for are listed in OpenDinners above the cards, never as a card. */}
+      {hasAssignedUsers && (
+        <details className="group/ratings relative z-10 mt-auto pt-3">
+          <summary className="-mx-2 flex cursor-pointer list-none items-center gap-2 rounded-lg px-2 py-1.5 hover:bg-muted [&::-webkit-details-marker]:hidden">
+            <AvatarStack users={assignedUsers} />
+            <span className="text-xs text-muted-foreground">
+              {ratedCount} / {assignedUsers.length} bewertet
+            </span>
+            <ChevronDown className="ml-auto size-4 text-muted-foreground transition-transform group-open/ratings:rotate-180" />
+          </summary>
+          <ul className="mt-2 divide-y rounded-lg bg-muted/70">
+            {assignedUsers.map((user) => (
+              <RatingRow
+                key={user.id}
+                user={user}
+                rating={event.ratings?.find((rating) => rating.userId === user.id)}
+                isCurrentUser={user.id === currentUserId}
+                hideRatings={hideRatings}
+                className="min-h-11 px-2 py-1.5"
+              />
+            ))}
+          </ul>
+        </details>
       )}
     </Card>
   );

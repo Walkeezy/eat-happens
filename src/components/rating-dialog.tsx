@@ -2,12 +2,33 @@
 
 import dynamic from 'next/dynamic';
 import type { FC, ReactNode } from 'react';
-import { FormPlaceholder, LazyDialog } from '@/components/lazy-dialog';
+import { LazyDialog } from '@/components/lazy-dialog';
 import { displayCalendarDate } from '@/lib/calendar-date';
 
 const loadRatingForm = () => import('@/components/rating-form').then((module) => module.RatingForm);
 
-const RatingForm = dynamic(loadRatingForm, { ssr: false, loading: () => <FormPlaceholder className="h-72" /> });
+/**
+ * Same rows, heights and gaps as RatingForm (three label + star rows, the button and its note), so the sheet opens at
+ * its final height instead of growing once the form's chunk arrives.
+ */
+function RatingFormSkeleton() {
+  return (
+    <div aria-hidden className="animate-pulse space-y-6">
+      {[0, 1, 2].map((row) => (
+        <div key={row} className="grid gap-2">
+          <div className="h-5 w-28 rounded bg-foreground/8" />
+          <div className="h-12 rounded-lg bg-foreground/8" />
+        </div>
+      ))}
+      <div className="flex flex-col items-center gap-2 pt-2">
+        <div className="h-9 w-full rounded-md bg-foreground/8 pointer-coarse:h-11 sm:w-40" />
+        <div className="h-4 w-64 max-w-full rounded bg-foreground/8" />
+      </div>
+    </div>
+  );
+}
+
+const RatingForm = dynamic(loadRatingForm, { ssr: false, loading: () => <RatingFormSkeleton /> });
 
 type Props = {
   eventId: string;

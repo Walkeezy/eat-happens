@@ -115,7 +115,8 @@ export function RatingForm({ eventId, restaurant, onSaved }: Props) {
             name={key}
             render={({ field, fieldState }) => (
               <FormItem>
-                <div className="flex items-baseline justify-between gap-3">
+                {/* min-h-5: the row keeps its height before and after a star is picked, and matches RatingFormSkeleton. */}
+                <div className="flex min-h-5 items-baseline justify-between gap-3">
                   <FormLabel>{label}</FormLabel>
                   <span aria-live="polite" className="text-sm font-medium">
                     {scoreLabels[field.value] ?? ''}

@@ -4,6 +4,7 @@ import * as DialogPrimitive from '@radix-ui/react-dialog';
 import { XIcon } from 'lucide-react';
 import * as React from 'react';
 import { cn } from '@/lib/shadcn-utils';
+import { useSheetDrag } from '@/lib/use-sheet-drag';
 
 function Dialog({ ...props }: React.ComponentProps<typeof DialogPrimitive.Root>) {
   return <DialogPrimitive.Root data-slot="dialog" {...props} />;
@@ -42,10 +43,22 @@ function DialogContent({
 }: React.ComponentProps<typeof DialogPrimitive.Content> & {
   showCloseButton?: boolean;
 }) {
+  const sheetRef = React.useRef<HTMLDivElement>(null);
+  const closeRef = React.useRef<HTMLButtonElement>(null);
+  // A dismissing drag closes the way the close button does; without one, the way Escape does.
+  const dragHandlers = useSheetDrag(sheetRef, () => {
+    if (closeRef.current) {
+      closeRef.current.click();
+    } else {
+      document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+    }
+  });
+
   return (
     <DialogPortal data-slot="dialog-portal">
       <DialogOverlay />
       <DialogPrimitive.Content
+        ref={sheetRef}
         data-slot="dialog-content"
         className={cn(
           // Phones: a bottom sheet that slides up, scrolls when taller than the screen and clears the home indicator.
@@ -56,13 +69,19 @@ function DialogContent({
         )}
         {...props}
       >
+        {/* The grab handle, and above the title a strip to pull the sheet down by (phones only). A gesture shortcut:
+            the close button and Escape stay the accessible way out. */}
         <div
           aria-hidden
-          className="absolute top-2.5 left-1/2 h-1 w-9 -translate-x-1/2 rounded-full bg-muted-foreground/30 sm:hidden"
-        />
+          className="absolute top-0 right-14 left-0 h-11 cursor-grab touch-none active:cursor-grabbing sm:hidden"
+          {...dragHandlers}
+        >
+          <div className="absolute top-2.5 left-[calc(50%+1.75rem)] h-1 w-9 -translate-x-1/2 rounded-full bg-muted-foreground/30" />
+        </div>
         {children}
         {showCloseButton && (
           <DialogPrimitive.Close
+            ref={closeRef}
             data-slot="dialog-close"
             className="absolute top-3 right-3 flex size-10 items-center justify-center rounded-full opacity-70 ring-offset-background transition-[opacity,background-color] hover:opacity-100 focus:outline-hidden focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 active:bg-accent disabled:pointer-events-none data-[state=open]:text-muted-foreground sm:top-2.5 sm:right-2.5 sm:size-8 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4"
           >

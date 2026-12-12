@@ -3,8 +3,8 @@ import { EventCard } from '@/components/event-card';
 import { PageHeader } from '@/components/layout/page-header';
 import { Section } from '@/components/layout/section';
 import { NextPickerBanner } from '@/components/next-picker-banner';
+import { OpenDinners } from '@/components/open-dinners';
 import { PushBanner } from '@/components/push-banner';
-import { RateLastDinnerBanner } from '@/components/rate-last-dinner-banner';
 import { Badge } from '@/components/shadcn/badge';
 import { Empty, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from '@/components/shadcn/empty';
 import { groupByCalendarYear, todayCalendarDate } from '@/lib/calendar-date';
@@ -31,27 +31,14 @@ export default async function HomePage() {
   const nextPicker = determineNextPicker(confirmedUsers, events);
   const pushKey = vapidPublicKey();
 
-  const lastAssignedEvent = events.find((event) => event.assignedUsers?.some((user) => user.id === session.user.id));
-  const lastDinnerNeedsRating =
-    lastAssignedEvent !== undefined && !lastAssignedEvent.ratings?.some((rating) => rating.userId === session.user.id);
-
-  // The most recent unrated dinner is promoted into RateLastDinnerBanner, so it must not
-  // also appear in the grid below - otherwise the same dinner shows up twice in a row.
-  const isPromotedToBanner = (eventId: string) => lastDinnerNeedsRating && eventId === lastAssignedEvent?.id;
-
-  const unratedEvents = events.filter((event) => {
-    const isUserAssigned = event.assignedUsers?.some((user) => user.id === session.user.id);
-    const userRating = event.ratings?.find((rating) => rating.userId === session.user.id);
-
-    return isUserAssigned && !userRating && !isPromotedToBanner(event.id);
-  });
-
-  const otherEvents = events.filter((event) => {
-    const isUserAssigned = event.assignedUsers?.some((user) => user.id === session.user.id);
-    const userRating = event.ratings?.find((rating) => rating.userId === session.user.id);
-
-    return (!isUserAssigned || userRating) && !isPromotedToBanner(event.id);
-  });
+  // Dinners the user attended but has not rated yet (events come newest first). They all live in OpenDinners at the
+  // top; the list below holds everything else, so no dinner shows up twice.
+  const isOpenForUser = (event: (typeof events)[number]) =>
+    event.assignedUsers?.some((user) => user.id === session.user.id) === true &&
+    !event.ratings?.some((rating) => rating.userId === session.user.id);
+  const openEvents = events.filter(isOpenForUser);
+  const otherEvents = events.filter((event) => !isOpenForUser(event));
+  const hasOpenEvents = openEvents.length > 0;
 
   const renderGrid = (gridEvents: typeof events) => (
     <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
@@ -71,10 +58,9 @@ export default async function HomePage() {
       <PageHeader title={`Hoi ${displayName(session.user)}`} />
 
       <div className="space-y-3">
-        <NextPickerBanner {...nextPicker} />
-        {lastDinnerNeedsRating && lastAssignedEvent ? (
-          <RateLastDinnerBanner event={lastAssignedEvent} currentUserId={session.user.id} />
-        ) : null}
+        {/* While ratings are owed, they lead; who picks next is the quieter, secondary news. */}
+        {hasOpenEvents ? <OpenDinners events={openEvents} currentUserId={session.user.id} /> : null}
+        <NextPickerBanner {...nextPicker} compact={hasOpenEvents} />
         {pushKey ? <PushBanner publicKey={pushKey} /> : null}
       </div>
 
@@ -90,15 +76,9 @@ export default async function HomePage() {
         </Empty>
       ) : (
         <div className="mt-8 space-y-8">
-          {unratedEvents.length > 0 && (
-            <Section title="Zum Bewerten" badge={<Badge>{unratedEvents.length}</Badge>}>
-              {renderGrid(unratedEvents)}
-            </Section>
-          )}
-
           {otherEvents.length > 0 && (
             <Section
-              title={unratedEvents.length > 0 ? 'Alle anderen Dinner' : 'Alle Dinner'}
+              title={hasOpenEvents ? 'Alle anderen Dinner' : 'Alle Dinner'}
               badge={<Badge variant="outline">{otherEvents.length}</Badge>}
             >
               <div className="space-y-2">
