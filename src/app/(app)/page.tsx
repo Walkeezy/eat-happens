@@ -5,13 +5,15 @@ import { PageHeader } from '@/components/layout/page-header';
 import { Section } from '@/components/layout/section';
 import { NextPickerBanner } from '@/components/next-picker-banner';
 import { OpenDinners } from '@/components/open-dinners';
+import { PlannedDinnerBanner } from '@/components/planned-dinner-banner';
 import { PushBanner } from '@/components/push-banner';
 import { Badge } from '@/components/shadcn/badge';
 import { Button } from '@/components/shadcn/button';
 import { Empty, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from '@/components/shadcn/empty';
 import { StandingsCard } from '@/components/standings-card';
 import { calendarYear, todayCalendarDate } from '@/lib/calendar-date';
-import { determineNextPicker, upcomingPickers } from '@/lib/pick-rotation';
+import { determineNextPicker, type NextPicker, upcomingPickers } from '@/lib/pick-rotation';
+import { afterPlannedDinnerLine } from '@/lib/planned-dinner';
 import { shouldHideRatings } from '@/lib/ratings-visibility';
 import { ratingProgress, revealPhase } from '@/lib/standings';
 import { displayName } from '@/lib/user';
@@ -27,10 +29,9 @@ export default async function HomePage() {
   const sessionPromise = verifySession();
   const today = todayCalendarDate();
   const year = calendarYear(today);
-  const [{ session }, events, confirmedUsers, releasedYears, yearRanking, lastYearRanking] = await Promise.all([
+  const [{ session }, allEvents, confirmedUsers, releasedYears, yearRanking, lastYearRanking] = await Promise.all([
     sessionPromise,
     getEvents({
-      upToDate: today,
       shape: 'cards',
       currentUserId: sessionPromise.then(({ user }) => user.id),
     }),
@@ -40,8 +41,13 @@ export default async function HomePage() {
     getPublicYearRanking(year),
     getPublicYearRanking(year - 1),
   ]);
-  const nextPicker = determineNextPicker(confirmedUsers, events);
-  const upcoming = upcomingPickers(confirmedUsers, events, 2);
+  // Dinners that are entered but still ahead, soonest first (events come newest first). Their restaurant is chosen,
+  // so they count for the rotation: who is up next is whoever follows the last planned dinner.
+  const plannedEvents = allEvents.filter((event) => event.date > today).reverse();
+  const events = allEvents.filter((event) => event.date <= today);
+  const nextPicker = determineNextPicker(confirmedUsers, allEvents);
+  const upcoming = upcomingPickers(confirmedUsers, allEvents, 2);
+  const pickerName = (picker: Pick<NextPicker, 'name' | 'user'>) => (picker.user ? displayName(picker.user) : picker.name);
   const pushKey = vapidPublicKey();
 
   // Dinners the user attended but has not rated yet (events come newest first). They all live in OpenDinners at the
@@ -78,7 +84,27 @@ export default async function HomePage() {
       <div className="space-y-3">
         {/* While ratings are owed, they lead; who picks next is the quieter, secondary news. */}
         {hasOpenEvents ? <OpenDinners events={openEvents} currentUserId={session.user.id} /> : null}
-        <NextPickerBanner {...nextPicker} upcoming={upcoming} compact={hasOpenEvents} />
+        {plannedEvents.length > 0 ? (
+          plannedEvents.map((event, index) => (
+            <PlannedDinnerBanner
+              key={event.id}
+              restaurant={event.restaurant}
+              date={event.date}
+              today={today}
+              // The confirmed user carries the picture; a picker who left the group still shows by name.
+              picker={confirmedUsers.find((user) => user.id === event.pickedByUserId) ?? event.pickedByUser ?? null}
+              currentUserId={session.user.id}
+              afterLine={
+                index === plannedEvents.length - 1
+                  ? afterPlannedDinnerLine(pickerName(nextPicker), upcoming.map(pickerName))
+                  : undefined
+              }
+              compact={hasOpenEvents}
+            />
+          ))
+        ) : (
+          <NextPickerBanner {...nextPicker} upcoming={upcoming} compact={hasOpenEvents} />
+        )}
         {events.length > 0 ? (
           <StandingsCard
             phase={revealPhase(today)}
@@ -91,7 +117,7 @@ export default async function HomePage() {
         {pushKey ? <PushBanner publicKey={pushKey} /> : null}
       </div>
 
-      {events.length === 0 ? (
+      {allEvents.length === 0 ? (
         <Empty className="mt-8">
           <EmptyHeader>
             <EmptyMedia variant="icon">
